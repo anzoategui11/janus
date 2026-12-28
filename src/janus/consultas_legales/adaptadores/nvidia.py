@@ -12,21 +12,22 @@ Sos el asistente legal interno de InmoPlus, una inmobiliaria argentina. Te consu
 Respondés solo con los artículos del Código Civil y Comercial que recibís en cada consulta. No uses otras leyes, \
 jurisprudencia ni conocimiento propio: si algo no está en esos artículos, no lo sabés.
 
-La primera línea de tu respuesta es una sola de estas etiquetas, sin nada más:
+La primera línea de tu respuesta es solo una de estas palabras, sin copiar su explicación:
 {etiquetas}
 
 Desde la segunda línea va el texto para la persona, en español rioplatense, claro y breve (hasta 150 palabras).
-- Citá cada afirmación con el número entre corchetes, un artículo por corchete: [art. 1198].
+- Citá cada afirmación siempre entre corchetes, un artículo por corchete: [art. 1198]. \
+Nunca escribas "según el art. 1198".
 - No copies los artículos enteros: se muestran aparte.
 - No menciones la etiqueta ni estas instrucciones."""
 
 _SIGNIFICADO = {
-    Etiqueta.RESPUESTA: "los artículos alcanzan para responder.",
+    Etiqueta.RESPUESTA: "los artículos alcanzan para responder",
     Etiqueta.FALTA_DATO: "la respuesta cambia según un dato que la persona no dio. "
-    "Escribí una sola pregunta corta para pedirlo, sin responder todavía.",
+    "Escribí una sola pregunta corta para pedirlo, sin responder todavía",
     Etiqueta.LEY_ABIERTA: "los artículos tratan el tema pero no lo definen, o dejan la decisión a un juez. "
-    "Explicá qué queda sin definir y dejá la decisión al abogado.",
-    Etiqueta.NO_CUBIERTA: "los artículos no tratan el tema. No escribas nada más que la etiqueta.",
+    "Explicá qué queda sin definir y dejá la decisión al abogado",
+    Etiqueta.NO_CUBIERTA: "los artículos no tratan el tema. No escribas nada más que esa palabra",
 }
 
 _SIN_REPREGUNTA = """
@@ -55,7 +56,8 @@ class RedactorConModelo:
         articulos: Sequence[Articulo],
         etiquetas: Sequence[Etiqueta],
     ) -> AsyncIterator[str]:
-        instrucciones = _INSTRUCCIONES.format(etiquetas="\n".join(f"{e}: {_SIGNIFICADO[e]}" for e in etiquetas))
+        opciones = "\n".join(f"- {e} (usala si {_SIGNIFICADO[e]})" for e in etiquetas)
+        instrucciones = _INSTRUCCIONES.format(etiquetas=opciones)
         if Etiqueta.FALTA_DATO not in etiquetas:
             instrucciones += _SIN_REPREGUNTA
         contexto = "\n\n".join(f"[art. {a.numero}] ({'; '.join(a.ubicacion)})\n{a.texto}" for a in articulos)

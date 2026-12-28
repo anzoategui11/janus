@@ -38,7 +38,7 @@ def normas() -> NormasEnQdrant:
 
 def consultas():
     modelo = ChatNVIDIA(
-        model=os.environ.get("MODELO_CHAT", "nvidia/nemotron-3.5-lightning-30b-a3b"),
+        model=os.environ.get("MODELO_CHAT", "nvidia/nemotron-3.5-super-vl-120b-a12b"),
         temperature=0,
         max_tokens=700,
         timeout=60,
