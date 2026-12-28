@@ -23,9 +23,11 @@ Nunca escribas "según el art. 1198".
 
 _SIGNIFICADO = {
     Etiqueta.RESPUESTA: "los artículos alcanzan para responder",
-    Etiqueta.FALTA_DATO: "la respuesta cambia según un dato que la persona no dio. "
+    Etiqueta.FALTA_DATO: "la respuesta cambia según un hecho del caso que la persona conoce y no dio, "
+    "como el destino del inmueble. "
     "Escribí una sola pregunta corta para pedirlo, sin responder todavía",
-    Etiqueta.LEY_ABIERTA: "los artículos tratan el tema pero no lo definen, o dejan la decisión a un juez. "
+    Etiqueta.LEY_ABIERTA: "los artículos tratan el tema pero no fijan lo que se pregunta: dan un criterio general, sin número "
+    "ni definición, o dejan la decisión a un juez. "
     "Explicá qué queda sin definir y dejá la decisión al abogado",
     Etiqueta.NO_CUBIERTA: "los artículos no tratan el tema. No escribas nada más que esa palabra",
 }

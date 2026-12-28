@@ -1,7 +1,6 @@
 """Búsqueda por significado y por palabras exactas en Qdrant."""
 
 import asyncio
-import time
 import uuid
 from datetime import UTC, datetime
 
@@ -14,17 +13,16 @@ from ..puertos import FuenteNormativa
 
 COLECCION = "normas"
 CANDIDATOS = 20  # por cada tipo de búsqueda, antes de combinarlas
-RESULTADOS = 8  # los que lee el modelo
+RESULTADOS = 12  # los que lee el modelo
 LOTE = 50
 _DENSO, _PALABRAS = "significado", "palabras"
 _INDICES = ("norma", "articulo_clave", "capitulo_clave", "libro", "carga")
 
 
 class NormasEnQdrant:
-    def __init__(self, cliente: QdrantClient, embeddings: Embeddings, pausa_entre_lotes: float = 0):
+    def __init__(self, cliente: QdrantClient, embeddings: Embeddings):
         self._cliente = cliente
         self._embeddings = embeddings
-        self._pausa = pausa_entre_lotes
         self._almacen = QdrantVectorStore(
             client=cliente,
             collection_name=COLECCION,
@@ -48,8 +46,6 @@ class NormasEnQdrant:
         self._crear_si_falta()
         carga = datetime.now(UTC).isoformat()
         for i in range(0, len(articulos), LOTE):
-            if i and self._pausa:
-                time.sleep(self._pausa)
             lote = articulos[i : i + LOTE]
             self._almacen.add_texts(
                 [_texto_para_buscar(a) for a in lote],

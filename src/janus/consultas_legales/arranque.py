@@ -3,16 +3,14 @@
 import os
 
 from dotenv import load_dotenv
-from langchain_nvidia_ai_endpoints import ChatNVIDIA, NVIDIAEmbeddings
+from langchain_nvidia_ai_endpoints import ChatNVIDIA
 from qdrant_client import QdrantClient
 
 from .adaptadores.codigo_civil import CodigoCivilYComercial
+from .adaptadores.embeddings_locales import EmbeddingsLocales
 from .adaptadores.nvidia import RedactorConModelo
 from .adaptadores.qdrant import NormasEnQdrant
 from .grafo import armar_grafo
-
-# El plan de prueba de NVIDIA admite unas 40 llamadas por minuto.
-PAUSA_ENTRE_LOTES = 1.6
 
 FUENTES = [CodigoCivilYComercial()]
 
@@ -27,12 +25,7 @@ def normas() -> NormasEnQdrant:
     return NormasEnQdrant(
         # Con "localhost", Windows prueba primero IPv6 y cada búsqueda tarda 2 segundos más.
         QdrantClient(url=os.environ.get("QDRANT_URL", "http://127.0.0.1:6333"), timeout=30),
-        NVIDIAEmbeddings(
-            model=os.environ.get("MODELO_EMBEDDINGS", "nvidia/nemotron-3.5-embed-1b"),
-            truncate="END",
-            usage_telemetry_enabled=False,
-        ),
-        pausa_entre_lotes=PAUSA_ENTRE_LOTES,
+        EmbeddingsLocales(os.environ.get("MODELO_EMBEDDINGS", "jinaai/jina-embeddings-v2-base-es")),
     )
 
 

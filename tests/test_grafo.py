@@ -52,14 +52,14 @@ def test_repregunta_une_el_dato_y_vuelve_a_elegir_sin_preguntar_de_nuevo():
     assert (r["etiqueta"], r["fuentes"]) == (Etiqueta.FALTA_DATO, [])
 
     assert turno(grafo, "Vivienda")["etiqueta"] is Etiqueta.LEY_ABIERTA
-    assert buscador.consultas[1][0] == "¿Pueden desalojar? Vivienda"
+    assert buscador.consultas[1][0] == "¿Pueden desalojar? Vivienda (desalojo)"
     assert Etiqueta.FALTA_DATO not in redactor.pedidos[1][1]
     assert redactor.reformuladas == []  # Sin llamada extra al modelo.
 
     # En la pregunta siguiente vuelve a estar disponible, y se reformula por ser de seguimiento.
     assert turno(grafo, "¿Y el depósito?")["etiqueta"] is Etiqueta.FALTA_DATO
     assert Etiqueta.FALTA_DATO in redactor.pedidos[2][1]
-    assert buscador.consultas[2][0] == "reformulada: ¿Y el depósito?"
+    assert buscador.consultas[2][0] == "reformulada: ¿Y el depósito? (depósito en garantía)"
 
 
 def test_si_insiste_en_preguntar_no_se_muestra_la_segunda_pregunta():

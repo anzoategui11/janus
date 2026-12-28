@@ -7,7 +7,7 @@ Infraestructura de IA para los procesos internos de InmoPlus. Por ahora tiene un
 Un abogado pregunta en lenguaje natural y Janus responde con artículos del Código Civil y Comercial vigente, citados y con su texto. Cada consulta sigue siempre los mismos pasos:
 
 1. **Preparar.** Si es una pregunta de seguimiento, una llamada corta al modelo la reescribe para que se entienda sola. Si responde a una repregunta, el código la une a la pregunta original.
-2. **Buscar.** Qdrant combina la búsqueda por significado con la de palabras exactas y devuelve 8 artículos.
+2. **Buscar.** Los embeddings se calculan en esta computadora. Qdrant combina la búsqueda por significado con la de palabras exactas y devuelve 12 artículos. Antes, el código suma términos legales a las palabras comunes ("inquilino" suma "locatario").
 3. **Redactar.** El modelo elige una etiqueta y escribe la respuesta, que se muestra a medida que llega.
 
 | Etiqueta | Qué hace Janus |
@@ -26,12 +26,14 @@ Hacen falta Docker Desktop, [uv](https://docs.astral.sh/uv/) y una clave de [NVI
 ```powershell
 Copy-Item .env.example .env   # y completar NVIDIA_API_KEY
 docker compose up -d
-uv run janus-indexar          # descarga y carga el Código
+uv run janus-indexar          # descarga y carga el Código; la primera vez baja el modelo (0,64 GB)
 uv run janus-api              # dejarlo abierto
 uv run janus-chat             # en otra terminal
 ```
 
 `janus-indexar` también sirve para actualizar el Código cuando cambia. Para seguir las consultas en [LangSmith](https://smith.langchain.com), completar `LANGSMITH_API_KEY` y poner `LANGSMITH_TRACING=true` en `.env`.
+
+Si se cambia `MODELO_EMBEDDINGS`, hay que borrar la colección `normas` y volver a indexar.
 
 En el chat, `/filtro` limita la búsqueda a un artículo, capítulo o libro. Janus nunca filtra por su cuenta. `/ayuda` muestra los comandos.
 
@@ -42,7 +44,7 @@ Todo está en `src/janus/consultas_legales`:
 - `dominio.py`: artículos, etiquetas, filtro y revisión de citas. No depende de nada externo.
 - `puertos.py`: lo que el servicio necesita de afuera.
 - `grafo.py`: los tres pasos, en LangGraph.
-- `adaptadores/`: Qdrant, NVIDIA y la lectura del Código.
+- `adaptadores/`: Qdrant, los embeddings locales, NVIDIA y la lectura del Código.
 - `arranque.py`: conecta los puertos con los adaptadores.
 - `api.py`, `cli.py` e `indexar.py`: las entradas.
 

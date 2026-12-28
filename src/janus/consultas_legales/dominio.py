@@ -12,6 +12,26 @@ def clave(texto: str) -> str:
     return " ".join(plano.lower().split()).strip(" .")
 
 
+# Palabras de todos los días que el Código nombra de otra forma.
+_TERMINOS_LEGALES = {
+    r"alquil|rent": "locación",
+    r"inquilin": "locatario",
+    r"duen|propietari": "locador",
+    r"(irme|irse|me voy|se va)\b": "resolución anticipada",
+    r"deposito": "depósito en garantía",
+    r"expensas": "cargas y contribuciones",
+    r"garante": "fiador fianza",
+    r"desaloj|echar": "desalojo",
+}
+
+
+def con_terminos_legales(consulta: str) -> str:
+    """Suma los términos del Código a lo que escribió la persona, solo para buscar. No filtra nada."""
+    plano = clave(consulta)
+    terminos = [legal for comun, legal in _TERMINOS_LEGALES.items() if re.search(rf"\b({comun})", plano)]
+    return f"{consulta} ({', '.join(terminos)})" if terminos else consulta
+
+
 @dataclass(frozen=True)
 class Articulo:
     norma: str

@@ -1,6 +1,12 @@
 import pytest
 
-from janus.consultas_legales.dominio import Etiqueta, RevisorDeCitas, etiquetas_posibles, separar_etiqueta
+from janus.consultas_legales.dominio import (
+    Etiqueta,
+    RevisorDeCitas,
+    con_terminos_legales,
+    etiquetas_posibles,
+    separar_etiqueta,
+)
 
 
 def revisar(texto, permitidos):
@@ -36,3 +42,8 @@ def test_etiqueta():
 def test_despues_de_repreguntar_no_se_puede_volver_a_preguntar():
     assert Etiqueta.FALTA_DATO in etiquetas_posibles(False)
     assert Etiqueta.FALTA_DATO not in etiquetas_posibles(True)
+
+
+def test_suma_terminos_legales_sin_tocar_lo_que_escribio_la_persona():
+    assert con_terminos_legales("¿El dueño y el inquilino?") == "¿El dueño y el inquilino? (locatario, locador)"
+    assert con_terminos_legales("vicios ocultos") == "vicios ocultos"

@@ -7,7 +7,15 @@ from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 
-from .dominio import Articulo, Etiqueta, Filtro, RevisorDeCitas, etiquetas_posibles, separar_etiqueta
+from .dominio import (
+    Articulo,
+    Etiqueta,
+    Filtro,
+    RevisorDeCitas,
+    con_terminos_legales,
+    etiquetas_posibles,
+    separar_etiqueta,
+)
 from .puertos import Buscador, Redactor
 
 TURNOS_QUE_RECUERDA = 6
@@ -55,7 +63,7 @@ def armar_grafo(buscador: Buscador, redactor: Redactor):
         return {"consulta": consulta or pregunta, "pregunta_completa": pregunta, "ya_repregunto": False}
 
     async def buscar(estado: Estado) -> Estado:
-        return {"articulos": await buscador.buscar(estado["consulta"], estado["filtro"])}
+        return {"articulos": await buscador.buscar(con_terminos_legales(estado["consulta"]), estado["filtro"])}
 
     async def redactar(estado: Estado) -> Estado:
         emitir = get_stream_writer()
