@@ -1,5 +1,26 @@
 name: janus
 services:
+  api:
+    build: {context: ., target: api}
+    env_file: .env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      EMBEDDINGS_URL: http://embeddings:8200
+    # Solo se llega desde esta computadora: todavía no hay usuarios ni permisos (historia #9).
+    ports: ["127.0.0.1:8100:8100"]
+    depends_on:
+      embeddings: {condition: service_healthy}
+      qdrant: {condition: service_started}
+    restart: unless-stopped
+  embeddings:
+    build: {context: ., target: embeddings}
+    # Publicado para janus-indexar, que corre fuera de Docker.
+    ports: ["127.0.0.1:8200:8200"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/salud')"]
+      interval: 5s
+      start_period: 60s
+    restart: unless-stopped
   qdrant:
     # langchain-qdrant 1.2 pide qdrant-client 1.15, que admite servidores hasta 1.16.
     image: qdrant/qdrant:v1.16.3

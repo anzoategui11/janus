@@ -1,0 +1,6 @@
+# Solo entra lo que usa el Dockerfile. Las claves nunca.
+*
+!pyproject.toml
+!uv.lock
+!src
+**/__pycache__

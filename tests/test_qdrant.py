@@ -2,11 +2,17 @@ import asyncio
 from dataclasses import replace
 
 import pytest
-from dobles import EmbeddingsFalsos, articulo
+from dobles import ModeloFalso, articulo
+from fastapi.testclient import TestClient
 from qdrant_client import QdrantClient
 
+from janus.consultas_legales.adaptadores.embeddings import (
+    EmbeddingsDePalabras,
+    EmbeddingsDeSignificado,
+)
 from janus.consultas_legales.adaptadores.qdrant import COLECCION, NormasEnQdrant
 from janus.consultas_legales.dominio import Filtro
+from janus.embeddings.servicio import crear_servicio, modelo_palabras
 
 ARTICULOS = [
     articulo("1198", "Plazo. El plazo de las locaciones será el establecido.", libro="3", capitulo="Locación"),
@@ -27,7 +33,9 @@ class FuenteFalsa:
 
 @pytest.fixture
 def normas():
-    normas = NormasEnQdrant(QdrantClient(":memory:"), EmbeddingsFalsos())
+    # Pasa por el motor de embeddings real; solo el modelo de significado es falso.
+    motor = TestClient(crear_servicio(ModeloFalso(), modelo_palabras()))
+    normas = NormasEnQdrant(QdrantClient(":memory:"), EmbeddingsDeSignificado(motor), EmbeddingsDePalabras(motor))
     normas.cargar(FuenteFalsa(ARTICULOS))
     return normas
 

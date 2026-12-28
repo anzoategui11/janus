@@ -2,7 +2,7 @@
 
 import hashlib
 
-from langchain_core.embeddings import Embeddings
+import numpy as np
 
 from janus.consultas_legales.dominio import Articulo
 
@@ -38,9 +38,11 @@ class RedactorFalso:
             yield respuesta[i : i + 3]
 
 
-class EmbeddingsFalsos(Embeddings):
-    def embed_query(self, text):
-        return [b / 255 for b in hashlib.sha256(text.encode()).digest()[:16]]
+class ModeloFalso:
+    """Ocupa el lugar del modelo de significado, que pesa 0,64 GB."""
 
-    def embed_documents(self, texts):
-        return [self.embed_query(t) for t in texts]
+    def embed(self, textos, batch_size=None):
+        for texto in textos:
+            yield np.frombuffer(hashlib.sha256(texto.encode()).digest()[:16], np.uint8) / 255
+
+    query_embed = embed

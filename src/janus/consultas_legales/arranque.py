@@ -2,12 +2,13 @@
 
 import os
 
+import httpx
 from dotenv import load_dotenv
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
 from qdrant_client import QdrantClient
 
 from .adaptadores.codigo_civil import CodigoCivilYComercial
-from .adaptadores.embeddings_locales import EmbeddingsLocales
+from .adaptadores.embeddings import EmbeddingsDePalabras, EmbeddingsDeSignificado
 from .adaptadores.nvidia import RedactorConModelo
 from .adaptadores.qdrant import NormasEnQdrant
 from .grafo import armar_grafo
@@ -22,10 +23,13 @@ def configurar() -> None:
 
 
 def normas() -> NormasEnQdrant:
+    # Al indexar, un lote de 50 artículos puede tardar más de 10 segundos.
+    motor = httpx.Client(base_url=os.environ.get("EMBEDDINGS_URL", "http://127.0.0.1:8200"), timeout=120)
     return NormasEnQdrant(
         # Con "localhost", Windows prueba primero IPv6 y cada búsqueda tarda 2 segundos más.
         QdrantClient(url=os.environ.get("QDRANT_URL", "http://127.0.0.1:6333"), timeout=30),
-        EmbeddingsLocales(os.environ.get("MODELO_EMBEDDINGS", "jinaai/jina-embeddings-v2-base-es")),
+        EmbeddingsDeSignificado(motor),
+        EmbeddingsDePalabras(motor),
     )
 
 

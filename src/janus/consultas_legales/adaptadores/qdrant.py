@@ -5,7 +5,7 @@ import uuid
 from datetime import UTC, datetime
 
 from langchain_core.embeddings import Embeddings
-from langchain_qdrant import FastEmbedSparse, QdrantVectorStore, RetrievalMode
+from langchain_qdrant import QdrantVectorStore, RetrievalMode, SparseEmbeddings
 from qdrant_client import QdrantClient, models
 
 from ..dominio import Articulo, Filtro, clave
@@ -20,14 +20,14 @@ _INDICES = ("norma", "articulo_clave", "capitulo_clave", "libro", "carga")
 
 
 class NormasEnQdrant:
-    def __init__(self, cliente: QdrantClient, embeddings: Embeddings):
+    def __init__(self, cliente: QdrantClient, embeddings: Embeddings, palabras: SparseEmbeddings):
         self._cliente = cliente
         self._embeddings = embeddings
         self._almacen = QdrantVectorStore(
             client=cliente,
             collection_name=COLECCION,
             embedding=embeddings,
-            sparse_embedding=FastEmbedSparse(model_name="Qdrant/bm25", language="spanish"),
+            sparse_embedding=palabras,
             retrieval_mode=RetrievalMode.HYBRID,
             vector_name=_DENSO,
             sparse_vector_name=_PALABRAS,

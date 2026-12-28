@@ -2,6 +2,7 @@
 
 import json
 import logging
+import os
 import time
 import uuid
 from collections.abc import AsyncIterator
@@ -77,5 +78,5 @@ def _evento(tipo: str, datos: dict) -> str:
 
 def main() -> None:
     configurar()
-    # Solo escucha en esta computadora: todavía no hay usuarios ni permisos (historia #9).
-    uvicorn.run(crear_api(consultas()), host="127.0.0.1", port=8100)
+    # Fuera de Docker solo escucha en esta computadora: todavía no hay usuarios ni permisos (historia #9).
+    uvicorn.run(crear_api(consultas()), host=os.environ.get("JANUS_HOST", "127.0.0.1"), port=8100)
