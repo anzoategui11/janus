@@ -1,2 +1,58 @@
-# janus
-An agentic general interface intended for internal use, with the aim of connecting disjoint domains, detecting contradictions, ensuring smooth flow of information.
+# Janus
+
+Infraestructura de IA para los procesos internos de InmoPlus. Por ahora tiene un solo servicio: el chatbot de consultas legales (historia #1).
+
+## Consultas legales
+
+Un abogado pregunta en lenguaje natural y Janus responde con artículos del Código Civil y Comercial vigente, citados y con su texto. Cada consulta sigue siempre los mismos pasos:
+
+1. **Preparar.** Si es una pregunta de seguimiento, una llamada corta al modelo la reescribe para que se entienda sola. Si responde a una repregunta, el código la une a la pregunta original.
+2. **Buscar.** Qdrant combina la búsqueda por significado con la de palabras exactas y devuelve 8 artículos.
+3. **Redactar.** El modelo elige una etiqueta y escribe la respuesta, que se muestra a medida que llega.
+
+| Etiqueta | Qué hace Janus |
+|---|---|
+| `RESPUESTA` | Responde y cita los artículos. |
+| `FALTA_DATO` | Hace una sola pregunta corta. En el turno siguiente esta etiqueta no está disponible. |
+| `LEY_ABIERTA` | Muestra los artículos y qué queda sin definir. Decide el abogado. |
+| `NO_CUBIERTA` | Dice que no encontró artículos que respondan, sin suponer nada. |
+
+El código muestra una cita solo si el artículo estaba entre los que recibió el modelo. Eso evita citas inventadas, pero no asegura que el modelo haya interpretado bien el artículo.
+
+## Puesta en marcha
+
+Hacen falta Docker Desktop, [uv](https://docs.astral.sh/uv/) y una clave de [NVIDIA](https://build.nvidia.com).
+
+```powershell
+Copy-Item .env.example .env   # y completar NVIDIA_API_KEY
+docker compose up -d
+uv run janus-indexar          # descarga y carga el Código
+uv run janus-api              # dejarlo abierto
+uv run janus-chat             # en otra terminal
+```
+
+`janus-indexar` también sirve para actualizar el Código cuando cambia. Para seguir las consultas en [LangSmith](https://smith.langchain.com), completar `LANGSMITH_API_KEY` y poner `LANGSMITH_TRACING=true` en `.env`.
+
+En el chat, `/filtro` limita la búsqueda a un artículo, capítulo o libro. Janus nunca filtra por su cuenta. `/ayuda` muestra los comandos.
+
+## Código
+
+Todo está en `src/janus/consultas_legales`:
+
+- `dominio.py`: artículos, etiquetas, filtro y revisión de citas. No depende de nada externo.
+- `puertos.py`: lo que el servicio necesita de afuera.
+- `grafo.py`: los tres pasos, en LangGraph.
+- `adaptadores/`: Qdrant, NVIDIA y la lectura del Código.
+- `arranque.py`: conecta los puertos con los adaptadores.
+- `api.py`, `cli.py` e `indexar.py`: las entradas.
+
+Para sumar otra norma, se escribe una clase con `norma` y `leer()`, como `CodigoCivilYComercial`, y se agrega a `FUENTES` en `arranque.py`. Antes hay que cambiar las citas, que hoy identifican un artículo solo por su número.
+
+Pruebas: `uv run pytest`. No usan la clave de NVIDIA ni el servidor de Qdrant, pero la primera vez descargan un archivo de Hugging Face.
+
+## Límites de esta versión
+
+- Las conversaciones están en memoria y se pierden al reiniciar.
+- Solo ley vigente: no contempla contratos que sigan reglas anteriores.
+- Solo datos ficticios. Los [términos de prueba de NVIDIA](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) prohíben datos personales y uso en producción, y LangSmith guarda las consultas.
+- No hay usuarios ni permisos: la API solo escucha en esta computadora.

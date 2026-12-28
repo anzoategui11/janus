@@ -1,4 +1,37 @@
+# Claves
 .env
+
+# Python
 .venv/
 __pycache__/
 .pytest_cache/
+.ruff_cache/
+
+# Documentos y datos de origen
+/docs/
+/data/
+/datos/
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.csv
+*.parquet
+*.jsonl
+
+# Vectores y modelos descargados
+/vectores/
+/qdrant*/
+fastembed_cache/
+*.npy
+*.npz
+*.faiss
+*.snapshot
+
+# Bases de datos y copias
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.bak
