@@ -1,0 +1,10 @@
+name: janus
+services:
+  qdrant:
+    # langchain-qdrant 1.2 pide qdrant-client 1.15, que admite servidores hasta 1.16.
+    image: qdrant/qdrant:v1.16.3
+    ports: ["127.0.0.1:6333:6333"]
+    volumes: ["qdrant:/qdrant/storage"]
+    restart: unless-stopped
+volumes:
+  qdrant:

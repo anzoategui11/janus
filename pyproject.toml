@@ -1,0 +1,35 @@
+[project]
+name = "janus"
+version = "0.1.0"
+description = "Janus: infraestructura de IA para los procesos internos de InmoPlus"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "beautifulsoup4>=4.15",
+    "fastapi>=0.169",
+    "fastembed>=0.10",
+    "httpx>=0.29,<1",
+    "langchain-nvidia-ai-endpoints>=1.5",
+    "langchain-qdrant>=1.2",
+    "langgraph>=1.3",
+    "langsmith>=0.18",
+    "python-dotenv>=1.0",
+    "uvicorn>=0.58",
+]
+
+[project.scripts]
+janus-indexar = "janus.consultas_legales.indexar:main"
+janus-api = "janus.consultas_legales.api:main"
+janus-chat = "janus.consultas_legales.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/janus"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
