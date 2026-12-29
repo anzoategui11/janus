@@ -56,12 +56,12 @@ def interprete() -> InterpreteDePoliticas:
         ChatNVIDIA(
             model=os.environ.get("MODELO_CHAT", "nvidia/nemotron-3.5-super-vl-120b-a12b"),
             temperature=0,
-            max_tokens=20000,  # razonar una tabla de honorarios gasta hasta 8000
-            timeout=480,
+            max_tokens=4000,
+            timeout=90,
             usage_telemetry_enabled=False,
-            # Acá nadie espera en pantalla: razonar antes de responder mejora la separación.
+            # Sin razonamiento extendido: con él tarda minutos y a veces da vueltas sobre una tabla hasta agotarse.
             model_kwargs={
-                "chat_template_kwargs": {"enable_thinking": True},
+                "chat_template_kwargs": {"enable_thinking": False},
                 "response_format": {"type": "json_object"},
             },
         )

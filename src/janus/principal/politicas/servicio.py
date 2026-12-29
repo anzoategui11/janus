@@ -11,7 +11,6 @@ from .puertos import FuenteDePoliticas, RepositorioDeDocumentos, Ventas
 
 log = logging.getLogger(__name__)
 
-# El modelo tarda cerca de un minuto por documento.
 LECTURAS_A_LA_VEZ = 5
 
 

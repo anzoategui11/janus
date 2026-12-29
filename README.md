@@ -76,7 +76,7 @@ Después se aprueban las reglas en <http://127.0.0.1:8080/politicas.html>. Para 
 
 ## Importar políticas
 
-Las políticas de InmoPlus están sueltas en su Google Drive, en .docx, .txt y .pdf. Janus guarda una copia propia, tal como están escritas, y después propone reglas para las que cambiaron. El modelo tarda cerca de un minuto por documento.
+Las políticas de InmoPlus están sueltas en su Google Drive, en .docx, .txt y .pdf. Janus guarda una copia propia, tal como están escritas, y después propone reglas para las que cambiaron. El modelo tarda unos segundos por documento.
 
 ```powershell
 docker compose up -d postgres-principal

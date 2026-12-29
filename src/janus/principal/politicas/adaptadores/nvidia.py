@@ -35,6 +35,8 @@ Una regla dice cuándo avisar, o sea, cuándo la oferta está MAL. Se propone so
 1. La frase tiene un único significado posible, aunque esté escrita de manera informal.
 2. Se comprueba con los datos de la lista, sin suponer ninguno ni cambiar lo que la frase pide.
 3. El número o la condición están en el documento. Nunca los inventes ni los deduzcas de la costumbre.
+No hace falta que la frase tenga un número ni que nombre las ofertas: alcanza con que un dato de la lista muestre que \
+no se cumplió. Tampoco importa el tono: "no debería" o "les pido que no" de quien dirige también es una regla.
 Ante la duda, no es una regla. Una lista sin reglas es una respuesta correcta y frecuente.
 
 Lo demás que el documento pide o prohíbe va en "no_automatizables", con el motivo en pocas palabras: qué parte es \
