@@ -120,7 +120,7 @@ flowchart LR
         web --> principal["principal :8000<br/>políticas y alertas"]
         principal --> basep[("postgres-principal :5434<br/>políticas, ofertas,<br/>alertas e interacciones")]
         api["api :8100<br/>pasos de la consulta"] --> embeddings["embeddings :8200<br/>textos a vectores"]
-        api --> postgres[("postgres :5433<br/>conversaciones")]
+        api --> basel[("postgres-legales :5433<br/>conversaciones")]
         api --> qdrant[("qdrant :6333<br/>artículos y vectores")]
     end
     drive["Google Drive"] --> importar["janus-importar-politicas (a mano)"] --> basep

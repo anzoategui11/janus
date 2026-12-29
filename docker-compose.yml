@@ -28,13 +28,13 @@ services:
     environment:
       QDRANT_URL: http://qdrant:6333
       EMBEDDINGS_URL: http://embeddings:8200
-      POSTGRES_URL: postgresql://janus:janus@postgres:5432/janus
+      POSTGRES_URL: postgresql://janus:janus@postgres-legales:5432/janus
     # Solo se llega desde esta computadora: todavía no hay usuarios ni permisos (historia #9).
     ports: ["127.0.0.1:8100:8100"]
     depends_on:
       embeddings: {condition: service_healthy}
       qdrant: {condition: service_started}
-      postgres: {condition: service_healthy}
+      postgres-legales: {condition: service_healthy}
     restart: unless-stopped
   embeddings:
     build: {context: ., target: embeddings}
@@ -51,12 +51,13 @@ services:
     ports: ["127.0.0.1:6333:6333"]
     volumes: ["qdrant:/qdrant/storage"]
     restart: unless-stopped
-  postgres:
+  postgres-legales:
     # Conversaciones del chatbot. La clave es simple porque solo se llega desde esta computadora.
     image: postgres:18-alpine
     environment: {POSTGRES_USER: janus, POSTGRES_PASSWORD: janus}
     # 5433, por si otro proyecto ya usa el 5432.
     ports: ["127.0.0.1:5433:5432"]
+    # El volumen conserva su nombre anterior: ahí están las conversaciones guardadas.
     volumes: ["postgres:/var/lib/postgresql"]
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "janus"]
