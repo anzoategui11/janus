@@ -27,10 +27,11 @@ EXPOSE 8100
 CMD ["janus-api"]
 
 FROM base AS principal
-RUN uv sync --frozen --no-cache --no-default-groups --no-install-project
+RUN uv sync --frozen --no-cache --no-default-groups --group principal --no-install-project
 COPY src/janus/__init__.py src/janus/__init__.py
+COPY src/janus/fuentes src/janus/fuentes
 COPY src/janus/principal src/janus/principal
-RUN uv sync --frozen --no-cache --no-default-groups
+RUN uv sync --frozen --no-cache --no-default-groups --group principal
 USER nobody
 EXPOSE 8000
 CMD ["janus-principal"]

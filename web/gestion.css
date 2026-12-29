@@ -1,0 +1,43 @@
+/* Pantallas de políticas y alertas. */
+:root {
+  --panel: light-dark(#f3f5fa, #18213f);
+  --error: light-dark(#a9271c, #ff9d90);
+}
+
+button, select, textarea { font: inherit; color: inherit; }
+button { min-height: 44px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 8px; background: none; font-weight: 600; cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+button.principal { border-color: #0a7371; background: #0a7371; color: #fff; }
+[hidden] { display: none !important; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px 24px; background: #0a7371; color: #fff; }
+header a { font-size: 22px; font-weight: 800; text-decoration: none; }
+header nav { display: flex; gap: 20px; }
+header nav a { font-size: 17px; font-weight: 600; }
+header nav [aria-current] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; }
+header label { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+header select { max-width: 320px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: #fff; color: #17203a; }
+header :focus-visible { outline-color: #fff; }
+
+main { max-width: 860px; margin-inline: auto; padding: 32px 24px 64px; }
+h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.1; }
+h2 { margin: 40px 0 12px; font-size: 22px; }
+.nota, .dato { margin: 4px 0; color: var(--suave); }
+#aviso { color: var(--error); font-weight: 600; }
+#aviso:empty { display: none; }
+#politicas { margin-top: 28px; }
+
+article { margin-bottom: 20px; padding: 20px; border-radius: 10px; background: var(--panel); overflow-wrap: anywhere; }
+h3 { margin: 0; font-size: 19px; }
+h4 { margin: 18px 0 8px; font-size: 16px; }
+blockquote { margin: 8px 0; padding-left: 12px; border-left: 4px solid var(--turquesa); white-space: pre-wrap; }
+.regla { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; padding: 12px 0; border-top: 1px solid var(--linea); }
+.regla input { width: 20px; height: 20px; margin-top: 4px; accent-color: #0a7371; }
+.regla p { margin: 0; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+summary { cursor: pointer; margin-top: 12px; font-weight: 600; }
+details ul { margin: 0; padding: 0; list-style: none; }
+details li { padding: 10px 0; border-bottom: 1px solid var(--linea); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; margin: 12px 0; }
+dd { margin: 0; font-weight: 600; }
+textarea { flex: 1 1 280px; min-height: 48px; padding: 10px; border: 2px solid var(--linea); border-radius: 8px; background: var(--fondo); field-sizing: content; }
