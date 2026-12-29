@@ -1,6 +1,7 @@
 """Reglas contra ofertas, sin LLM, Odoo ni base."""
 
 import asyncio
+import json
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -105,6 +106,32 @@ def test_del_modelo_solo_pasan_reglas_validas_con_citas_reales():
     )
     assert [r.valor for r in reglas] == [2]
     assert len(otras) == 4
+
+
+def proponer(cita, texto, **alertar_si):
+    para = ["compraventa_comercial"] if alertar_si["dato"] == "honorarios" else []
+    propuesta = {"cita": cita, "para": para, "alertar_si": alertar_si}
+    return interpretar(json.dumps({"automatizables": [propuesta], "no_automatizables": []}), texto)
+
+
+@pytest.mark.parametrize("cita", ["...", "«»", " - "])
+def test_una_cita_sin_palabras_no_pasa(cita):
+    reglas, [otra] = proponer(cita, "Hola a todos...", dato="asesor_de_licencia", es=True)
+    assert reglas == [] and "no está en el documento" in otra.motivo
+
+
+def test_un_numero_que_la_cita_no_dice_no_pasa():
+    tres = {"porcentaje": 3, "de": "precio"}
+    reglas, [otra] = proponer("dentro de lo razonable", TEXTO, dato="honorarios", menor_que=tres)
+    assert reglas == [] and "ningún número" in otra.motivo
+    reglas, _ = proponer("Una propuesta vence rápido", "Una propuesta vence rápido", dato="meses_de_validez", mayor_que=1)
+    assert reglas == []
+
+
+@pytest.mark.parametrize("cita", ["Vencen al mes 2", "Dos meses y listo", "Duran UN MES", "Valen un año", "A los sesenta días"])
+def test_un_numero_en_palabras_vale(cita):
+    reglas, otras = proponer(cita, cita, dato="meses_de_validez", mayor_que=2)
+    assert len(reglas) == 1 and otras == []
 
 
 @pytest.mark.parametrize("respuesta", ["No sé.", "{}", '{"automatizables": 3, "no_automatizables": []}', '{"automatizables": ['])

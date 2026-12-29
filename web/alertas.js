@@ -1,6 +1,6 @@
 import { $, avisar, crear, elegirPersona, enlace, fecha, intentar, pedir } from "./gestion.js";
 
-const CIERRES = { corregida: "Se corrigió", cancelada: "Se canceló la oferta" };
+const CIERRES = { corregida: "Se corrigió", cancelada: "Se canceló la oferta", sin_regla: "Se cerró porque la regla ya no rige," };
 
 let persona;
 
@@ -28,7 +28,7 @@ function alerta(a) {
   politica.append(enlace(a.enlace, a.politica));
   const valores = crear("dl");
   for (const [nombre, valor] of Object.entries(a.valores)) valores.append(crear("dt", "", nombre), crear("dd", "", valor));
-  ficha.append(crear("h3", "", `Oferta ${a.numero}, de ${a.asesor}`), politica, crear("blockquote", "", a.cita), valores);
+  ficha.append(crear("h3", "", `Oferta ${a.numero} (${a.asesor})`), politica, crear("blockquote", "", a.cita), valores);
   ficha.append(crear("p", "dato", `Alerta del ${fecha(a.creada)}.`));
   if (a.se_puede_cerrar) ficha.append(cierre(a));
   if (a.cerrada) {

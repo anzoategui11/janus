@@ -4,7 +4,7 @@ Los datos y las comparaciones son una lista cerrada. Lo que una política dice y
 """
 
 import calendar
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass, field
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
@@ -194,16 +194,6 @@ class Oferta:
     asesor_de_licencia: bool | None
     asesor_del_equipo: bool | None
     estado: Estado = field(default=Estado.ENVIADA, compare=False)  # confirmarla no cambia lo ofrecido
-
-    def confirmada_como(self, anterior: "Oferta") -> "Oferta":
-        """Al confirmar, Odoo pisa la fecha de envío: vale la que ya se conocía."""
-        return replace(
-            self,
-            enviada=anterior.enviada,
-            asesor_de_licencia=anterior.asesor_de_licencia
-            if self.asesor_id == anterior.asesor_id
-            else self.asesor_de_licencia,
-        )
 
 
 def sumar_meses(desde: date, meses: int) -> date:

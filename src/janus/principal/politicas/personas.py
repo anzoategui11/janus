@@ -33,6 +33,10 @@ class Persona:
     def conduce(self) -> bool:
         return self.rol in (Rol.DIRECTOR, Rol.SUBDIRECTOR)
 
+    @property
+    def conduce_ventas(self) -> bool:
+        return self.conduce and self.puesto.endswith("de Ventas")
+
 
 def equipo_de(persona: Persona, todas: Iterable[Persona]) -> set[int]:
     """Los usuarios de quienes dependen de esa persona, en cualquier nivel. Un socio no sigue alertas: no tiene."""

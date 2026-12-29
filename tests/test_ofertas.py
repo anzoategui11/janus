@@ -20,6 +20,7 @@ from janus.principal.politicas.ofertas import AlertaCerrada, EstadoDeAlerta
 from janus.principal.politicas.personas import Persona, Rol, SinPermiso, equipo_de
 from janus.principal.politicas.politica import NoAutomatizable, PropuestaVencida
 from janus.principal.politicas.reglas import Estado
+from janus.principal.politicas.revisar import esperar_revision
 from janus.principal.politicas.servicio import interpretar, revisar_ofertas
 
 LUNES = datetime(2026, 12, 28, 10, tzinfo=ARGENTINA)
@@ -29,11 +30,11 @@ VENCIMIENTOS = replace(HONORARIOS, id="v", titulo="Vencimientos", texto="dos mes
 DOS_MESES = regla("meses_de_validez", "mayor_que", 2)
 
 SOCIA = Persona(1, "Graciela", "Socia", Rol.SOCIO, 1)
-DIRECTOR = Persona(2, "Gustavo", "Director", Rol.DIRECTOR, 2, 1)
-SUBDIRECTORA = Persona(3, "Florencia", "Subdirectora", Rol.SUBDIRECTOR, 3, 2)
+DIRECTOR = Persona(2, "Gustavo", "Director/a de Ventas", Rol.DIRECTOR, 2, 1)
+SUBDIRECTORA = Persona(3, "Florencia", "Subdirector/a Comercial de Ventas", Rol.SUBDIRECTOR, 3, 2)
 ANA = Persona(4, "Ana", "Asesora", Rol.OTRO, 7, 3)
 OTRO = Persona(5, "Luis", "Asesor", Rol.OTRO, 8, 3)
-DE_LEGALES = Persona(6, "Mariana", "Directora", Rol.DIRECTOR, 9, 1)
+DE_LEGALES = Persona(6, "Mariana", "Director/a de Legales", Rol.DIRECTOR, 9, 1)
 TODAS = [SOCIA, DIRECTOR, SUBDIRECTORA, ANA, OTRO, DE_LEGALES]
 
 MAL = replace(OFERTA, honorarios=Decimal(4_500_000))
@@ -83,8 +84,8 @@ class Janus:
             raise ConnectionError
         self.publicadas.append(nota.texto)
 
-    def ofertas(self, seguidas, desde):  # las ventas de Odoo
-        self.pedido = seguidas, desde
+    def ofertas(self, seguidas, envios, desde):  # las ventas de Odoo
+        self.pedido, self.envios = (seguidas, desde), envios
         return self.en_odoo
 
     def hacer(self, mensaje):
@@ -284,11 +285,27 @@ def test_una_politica_que_nunca_se_le_aplico_si_se_revisa():
 
 
 def test_cancelada_cierra_y_confirmada_sigue(janus):
-    confirmada = replace(MAL, estado=Estado.CONFIRMADA, enviada=OFERTA.vence, asesor_de_licencia=True)
-    [alerta] = con_alerta(janus).revisar(confirmada, LUNES + 2 * HORA)
-    assert alerta.abierta and janus.ofertas_[1].oferta.enviada == OFERTA.enviada
+    [alerta] = con_alerta(janus).revisar(replace(MAL, estado=Estado.CONFIRMADA), LUNES + 2 * HORA)
+    assert alerta.abierta
     [alerta] = janus.revisar(replace(MAL, estado=Estado.CANCELADA), LUNES + 3 * HORA)
     assert alerta.estado is EstadoDeAlerta.CANCELADA
+
+
+def test_cancelada_y_vuelta_a_enviar_igual_se_revisa_de_nuevo(janus):
+    con_alerta(janus).revisar(replace(MAL, estado=Estado.CANCELADA), LUNES + 2 * HORA)
+    janus.revisar(MAL, LUNES + 3 * HORA)
+    primera, segunda = janus.revisar(MAL, LUNES + 4 * HORA)
+    assert not primera.abierta and segunda.abierta
+
+
+def test_una_regla_retirada_cierra_la_alerta_recien_cuando_cambia_la_oferta(janus):
+    con_alerta(janus)
+    janus.hacer(DocumentoRetirado("h"))
+    janus.hacer(AprobarPropuesta("h", janus.politicas["h"].propuesta.numero, (), SOCIA, LUNES))
+    assert janus.revisar(MAL, LUNES + 2 * HORA)[0].abierta
+    [alerta] = janus.revisar(OFERTA, LUNES + 3 * HORA)
+    assert alerta.estado is EstadoDeAlerta.SIN_REGLA and "ya no rige" in janus.publicadas[-1]
+    assert janus.revisar(MAL, LUNES + 4 * HORA) == [alerta]  # sin regla no hay otra
 
 
 def test_lo_que_no_se_puede_comprobar_queda_a_la_vista(janus):
@@ -309,6 +326,16 @@ def test_la_direccion_la_ve_a_los_dos_dias_habiles_y_los_socios_nunca(janus):
     creada = LUNES + HORA
     assert visible_para(janus, creada + timedelta(days=2) - HORA) == {"Ana"}
     assert visible_para(janus, creada + timedelta(days=2)) == {"Ana", "Florencia", "Gustavo"}
+
+
+@pytest.mark.parametrize("asesor", [None, 99])  # sin asesor, o con uno que ya no está en el organigrama
+def test_sin_asesor_la_ve_y_la_cierra_la_direccion_de_ventas(janus, asesor):
+    huerfana = replace(MAL, asesor_id=asesor)
+    janus.revisar(huerfana)
+    janus.revisar(huerfana, LUNES + HORA)
+    assert visible_para(janus, LUNES + HORA) == {"Florencia", "Gustavo"}
+    janus.cerrar(SUBDIRECTORA, LUNES + HORA)
+    assert janus.ofertas_[1].alertas[0].cerrada_por == "Florencia"
 
 
 def test_equipo():
@@ -368,7 +395,12 @@ def test_sigue_solo_lo_que_hace_falta(janus):
     asyncio.run(revisar_ofertas(janus, janus.bus, LUNES))
     assert janus.pedido == (set(), None)
     asyncio.run(revisar_ofertas(janus, janus.bus, LUNES + HORA))
-    assert janus.pedido == ({1}, LUNES)
+    assert janus.pedido == ({1, 2}, LUNES)
+    assert janus.envios == {1: OFERTA.enviada, 2: OFERTA.enviada}
+    janus.en_odoo = [replace(OFERTA, estado=Estado.CONFIRMADA), replace(OFERTA, id=2, estado=Estado.CANCELADA)]
+    asyncio.run(revisar_ofertas(janus, janus.bus, LUNES + 2 * HORA))
+    asyncio.run(revisar_ofertas(janus, janus.bus, LUNES + 3 * HORA))
+    assert janus.pedido[0] == set() and janus.envios == {1: OFERTA.enviada}  # si la 2 se reenvía, tendrá otra fecha
 
 
 def test_sin_reglas_aprobadas_no_se_mira_ninguna_oferta():
@@ -376,3 +408,17 @@ def test_sin_reglas_aprobadas_no_se_mira_ninguna_oferta():
     j.en_odoo = [MAL]
     assert asyncio.run(revisar_ofertas(j, j.bus, LUNES)) == 0
     assert j.ofertas_ == {} and j.revision is None
+
+
+@pytest.mark.parametrize("duerme_hasta, revisa", [("2026-12-28 23:00", "2026-12-29 09:00"), ("2027-01-02 11:00", "2027-01-04 09:00")])
+def test_al_volver_de_una_suspension_no_revisa_fuera_de_horario(duerme_hasta, revisa):
+    ahora = LUNES.replace(hour=17, minute=30)
+
+    async def dormir(segundos):
+        nonlocal ahora
+        ahora += timedelta(seconds=segundos)
+        if ahora == LUNES.replace(hour=17, minute=40):
+            ahora = datetime.fromisoformat(duerme_hasta).replace(tzinfo=ARGENTINA)
+
+    asyncio.run(esperar_revision(lambda: ahora, dormir))
+    assert ahora == datetime.fromisoformat(revisa).replace(tzinfo=ARGENTINA)

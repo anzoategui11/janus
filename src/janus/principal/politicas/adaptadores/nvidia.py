@@ -51,6 +51,15 @@ Respondé solo con un JSON con esta forma. Los valores son de ejemplo:
  "no_automatizables": [{"cita": "...", "motivo": "..."}]}"""
 
 
+# En cifras o en palabras. "Un" y "una" solos no cuentan: casi siempre son artículos.
+_NUMERO = re.compile(
+    r"\d|\b(medio|mitad|doble|triple|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince"
+    r"|dieci\w+|veint\w+|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento|mil"
+    r"|una?\s+(solo\s+|sola\s+)?(mes|año|semana|día|por ciento))\b",
+    re.IGNORECASE,
+)
+
+
 class RespuestaIlegible(Exception):
     pass
 
@@ -83,8 +92,10 @@ def interpretar(respuesta: str, texto: str) -> tuple[list[Regla], list[NoAutomat
             cita = propuesta.get("cita") if isinstance(propuesta, dict) else None
             no_automatizables.append(NoAutomatizable(str(cita or propuesta), f"El modelo armó mal la regla. {error}"))
             continue
-        if _plano(regla.cita) not in plano:
+        if not _plano(regla.cita) or _plano(regla.cita) not in plano:
             no_automatizables.append(NoAutomatizable(regla.cita, "El modelo citó algo que no está en el documento."))
+        elif not isinstance(regla.valor, bool) and not _NUMERO.search(regla.cita):
+            no_automatizables.append(NoAutomatizable(regla.cita, "La cita no dice ningún número y el modelo puso uno."))
         elif regla not in reglas:
             reglas.append(regla)
     return reglas, no_automatizables

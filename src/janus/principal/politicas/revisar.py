@@ -2,7 +2,7 @@
 
 import asyncio
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from janus.fuentes.odoo import ErrorDeOdoo
 
@@ -14,13 +14,23 @@ from .servicio import revisar_ofertas
 
 log = logging.getLogger(__name__)
 
+DEMORA_MAXIMA = timedelta(minutes=5)
+
+
+async def esperar_revision(reloj=lambda: datetime.now(UTC), dormir=asyncio.sleep) -> datetime:
+    while True:
+        proxima = proxima_revision(reloj())
+        # De a un minuto: si la computadora se suspende, una espera larga se atrasa.
+        while (falta := (proxima - reloj()).total_seconds()) > 0:
+            await dormir(min(falta, 60))
+        if reloj() - proxima < DEMORA_MAXIMA:
+            return proxima
+        # Volvió de una suspensión: puede ser de noche o fin de semana, así que espera a la hora siguiente.
+
 
 async def revisar_cada_hora(ventas: Ventas, bus: Bus) -> None:
     while True:
-        proxima = proxima_revision(datetime.now(UTC))
-        # De a un minuto: si la computadora se suspende, una espera larga se atrasa.
-        while (falta := (proxima - datetime.now(UTC)).total_seconds()) > 0:
-            await asyncio.sleep(min(falta, 60))
+        proxima = await esperar_revision()
         try:
             log.info("Ofertas revisadas: %s", await revisar_ofertas(ventas, bus, datetime.now(UTC)))
         except Exception:

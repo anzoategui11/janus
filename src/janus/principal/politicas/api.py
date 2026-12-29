@@ -90,7 +90,7 @@ def rutas(bus: Bus, ventas: Ventas) -> APIRouter:
             if r.la_ve(a, quien_mira, todas, ahora)
         ]
         visibles.sort(key=lambda a: a["creada"], reverse=True)
-        propias = [r for r in revisadas if quien_mira.usuario and r.oferta.asesor_id == quien_mira.usuario]
+        propias = [r for r in revisadas if r.es_responsable(quien_mira, todas)]
         return {
             "abiertas": [a for a in visibles if a["estado"] == "abierta"],
             "cerradas": [a for a in visibles if a["estado"] != "abierta"],

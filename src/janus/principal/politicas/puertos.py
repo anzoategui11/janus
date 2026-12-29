@@ -1,7 +1,7 @@
 """Lo que las políticas necesitan de afuera."""
 
-from collections.abc import Collection, Sequence
-from datetime import datetime
+from collections.abc import Collection, Mapping, Sequence
+from datetime import date, datetime
 from typing import Protocol, Self
 
 from .dominio import Cambio, DocumentoDePolitica
@@ -39,8 +39,13 @@ class InterpreteDePoliticas(Protocol):
 class Ventas(Protocol):
     """Las cotizaciones y las personas de InmoPlus. Solo se leen."""
 
-    def ofertas(self, seguidas: Collection[int], desde: datetime | None) -> list[Oferta]:
-        """Las enviadas, las seguidas en cualquier estado y las que se confirmaron a partir de esa fecha."""
+    def ofertas(
+        self, seguidas: Collection[int], envios: Mapping[int, date], desde: datetime | None
+    ) -> list[Oferta]:
+        """Las enviadas, las seguidas en cualquier estado y las que se confirmaron desde la última revisión.
+
+        `envios` son las fechas de envío que Janus ya conoce: esas no se vuelven a calcular.
+        """
         ...
 
     def personas(self) -> list[Persona]: ...

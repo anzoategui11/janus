@@ -8,6 +8,7 @@ from .bus import Bus
 from .dominio import Cambio, DocumentoDePolitica, comparar
 from .mensajes import DocumentoCambiado, DocumentoRetirado, NotasPendientes, RevisarOferta
 from .puertos import FuenteDePoliticas, RepositorioDeDocumentos, Ventas
+from .reglas import Estado
 
 log = logging.getLogger(__name__)
 
@@ -60,7 +61,8 @@ async def revisar_ofertas(ventas: Ventas, bus: Bus, ahora: datetime) -> int:
         guardadas = await unidad.ofertas.todas()
         desde = await unidad.ultima_revision()
     seguidas = {r.oferta.id for r in guardadas if r.hay_que_seguirla}
-    ofertas = await asyncio.to_thread(ventas.ofertas, seguidas, desde)
+    envios = {r.oferta.id: r.oferta.enviada for r in guardadas if r.oferta.estado is not Estado.CANCELADA}
+    ofertas = await asyncio.to_thread(ventas.ofertas, seguidas, envios, desde)
     fallaron = 0
     for oferta in ofertas:
         try:

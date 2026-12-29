@@ -1,7 +1,7 @@
 """Las cotizaciones de Ventas y el organigrama, leídos de Odoo, y las notas internas que Janus deja."""
 
 import re
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from html import escape
@@ -30,7 +30,9 @@ class VentasEnOdoo:
     def __init__(self, odoo: Odoo, pesos_por_dolar: Decimal):
         self._odoo, self._pesos_por_dolar = odoo, pesos_por_dolar
 
-    def ofertas(self, seguidas: Collection[int], desde: datetime | None) -> list[Oferta]:
+    def ofertas(
+        self, seguidas: Collection[int], envios: Mapping[int, date], desde: datetime | None
+    ) -> list[Oferta]:
         condiciones = ["|", ["state", "=", "sent"], ["id", "in", sorted(seguidas)]]
         if desde:
             confirmadas = ["&", ["state", "=", "sale"], ["date_order", ">=", f"{desde.astimezone(UTC):%Y-%m-%d %H:%M:%S}"]]
@@ -38,7 +40,7 @@ class VentasEnOdoo:
         cotizaciones = [
             c
             for c in self._odoo.buscar(
-                "sale.order", condiciones, ["name", "state", "date_order", "validity_date", "user_id"]
+                "sale.order", condiciones, ["name", "state", "date_order", "write_date", "validity_date", "user_id"]
             )
             if c["state"] in _ESTADOS
         ]
@@ -67,13 +69,18 @@ class VentasEnOdoo:
         fichas = self._fichas({cod for _, rs in de_ventas for r in rs for cod in _PROPIEDAD.findall(r["name"])})
         licencias, equipos = self._licencias(), self._equipos()
         return [
-            self._oferta(c, rs, servicios[rs[0]["product_id"][0]], fichas, licencias, equipos) for c, rs in de_ventas
+            self._oferta(
+                c, rs, servicios, envios.get(c["id"]) or _enviada(c, desde), fichas, licencias, equipos
+            )
+            for c, rs in de_ventas
         ]
 
-    def _oferta(self, cotizacion, renglones, servicio, fichas, licencias, equipos) -> Oferta:
+    def _oferta(self, cotizacion, renglones, servicios, enviada, fichas, licencias, equipos) -> Oferta:
+        # Si hay varios servicios, se mira el primero: sumar una tasación a una compraventa daría una alerta falsa.
+        servicio = servicios[renglones[0]["product_id"][0]]
+        renglones = [r for r in renglones if servicios[r["product_id"][0]] == servicio]
         operacion, equipo = _SERVICIOS[servicio]
         asesor, nombre = cotizacion["user_id"] or (None, "Sin asesor")
-        enviada = datetime.fromisoformat(cotizacion["date_order"]).replace(tzinfo=UTC).astimezone(ARGENTINA).date()
         # Lo que dice la cotización vale más que la ficha: la política habla del precio de cierre.
         texto = "\n".join(r["name"] for r in renglones)
         codigo = _PROPIEDAD.search(texto)
@@ -149,6 +156,16 @@ class NotasEnOdoo:
             cuerpo += f'<br><a href="{escape(nota.enlace)}">Ver el documento</a>'
         asesor = self._odoo.buscar("res.users", [["id", "=", oferta.asesor_id or 0]], ["partner_id"])
         self._odoo.anotar("sale.order", oferta.id, cuerpo, [u["partner_id"][0] for u in asesor])
+
+
+def _enviada(cotizacion: dict, desde: datetime | None) -> date:
+    """El día del envío, la primera vez que Janus ve la oferta. Odoo no lo guarda: `date_order` es el de creación.
+
+    Marcarla como enviada la modifica, así que la última modificación es ese momento o uno posterior. En la primera
+    revisión no sirve, porque las ofertas viejas pueden tener cambios de mucho después: ahí queda `date_order`.
+    """
+    momento = cotizacion["write_date"] if desde and cotizacion["state"] == "sent" else cotizacion["date_order"]
+    return datetime.fromisoformat(momento).replace(tzinfo=UTC).astimezone(ARGENTINA).date()
 
 
 def _rol(puesto: str) -> Rol:

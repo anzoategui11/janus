@@ -39,6 +39,7 @@ class EstadoDeAlerta(StrEnum):
     CORREGIDA = "corregida"
     CON_MOTIVO = "con_motivo"
     CANCELADA = "cancelada"  # se canceló la oferta
+    SIN_REGLA = "sin_regla"  # la oferta cambió y esa regla ya no está vigente
 
 
 class AlertaCerrada(Exception):
@@ -90,14 +91,16 @@ class OfertaRevisada:
 
     @property
     def hay_que_seguirla(self) -> bool:
-        return bool(self.en_espera) or any(a.abierta for a in self.alertas)
+        """Una enviada se sigue para enterarse si se cancela, por si después se vuelve a enviar."""
+        return self.oferta.estado is Estado.ENVIADA or bool(self.en_espera) or any(a.abierta for a in self.alertas)
 
     def revisar(self, oferta: Oferta, vigentes: Iterable[ReglaVigente], ahora: datetime) -> None:
         if oferta.estado is Estado.CANCELADA:
             self._cancelar(oferta, ahora)
             return
-        if oferta.estado is Estado.CONFIRMADA:
-            oferta = oferta.confirmada_como(self.oferta)
+        vigentes = list(vigentes)
+        if oferta.estado is Estado.ENVIADA and self.oferta.estado is not Estado.ENVIADA:
+            self.documentos_vistos = set()  # se volvió a enviar: se mira entera, aunque sea igual
         cambio = oferta != self.oferta or not self.documentos_vistos
         self.oferta = oferta
         # Una oferta que no cambió no se vuelve a mirar porque cambie una política que ya se le aplicó.
@@ -120,6 +123,7 @@ class OfertaRevisada:
                 rotas[vigente.clave] = vigente, valores
 
         cumplidas = {v.clave for v in a_mirar} - rotas.keys() - dudosas
+        con_regla = {v.clave for v in vigentes}
         for alerta in self.alertas:
             if not alerta.abierta:
                 continue
@@ -129,6 +133,9 @@ class OfertaRevisada:
             elif alerta.clave in cumplidas:
                 alerta.cerrar(EstadoDeAlerta.CORREGIDA, ahora)
                 self._anotar(f"La oferta ya cumple la política «{alerta.titulo}». Janus cerró la alerta.")
+            elif cambio and alerta.clave not in con_regla:  # sin cambios en la oferta, la alerta sigue
+                alerta.cerrar(EstadoDeAlerta.SIN_REGLA, ahora)
+                self._anotar(f"La oferta cambió y esa regla de «{alerta.titulo}» ya no rige. Janus cerró la alerta.")
 
         en_espera = {}
         for clave, (vigente, valores) in rotas.items():
@@ -160,16 +167,20 @@ class OfertaRevisada:
         return alerta.abierta and self.la_ve(alerta, persona, todas, ahora)
 
     def la_ve(self, alerta: Alerta, persona: Persona, todas: Iterable[Persona], ahora: datetime) -> bool:
-        """El asesor, siempre. Sus directores, a los dos días hábiles o si se cerró con un motivo. Los socios, nunca."""
-        if self.oferta.asesor_id is None:
-            return False
-        if persona.usuario == self.oferta.asesor_id:
+        """El responsable, siempre. Los directores del asesor, a los dos días hábiles o si se cerró con un motivo. Los socios, nunca."""
+        if self.es_responsable(persona, todas):
             return True
         if self.oferta.asesor_id not in equipo_de(persona, todas):
             return False
         if alerta.abierta:
             return ahora >= alerta.la_ve_la_direccion_desde
         return alerta.estado is EstadoDeAlerta.CON_MOTIVO
+
+    def es_responsable(self, persona: Persona, todas: Iterable[Persona]) -> bool:
+        """El asesor. Si la oferta no tiene uno, o ya no está en el organigrama, la dirección de Ventas."""
+        if any(p.usuario == self.oferta.asesor_id for p in todas if p.usuario):
+            return persona.usuario == self.oferta.asesor_id
+        return persona.conduce_ventas
 
     def _alertar(self, vigente: ReglaVigente, valores: dict[str, str], ahora: datetime) -> None:
         regla = vigente.regla

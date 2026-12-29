@@ -42,13 +42,15 @@ La lista es cerrada, y está en `reglas.py`. Lo que no entra queda como "no auto
 | Asesor de licencia el día del envío | Sí |
 | Asesor del equipo que corresponde a la operación | No |
 
-El código rechaza una regla mal armada o con una cita que no está en el documento. No puede saber si el modelo entendió bien la frase: para eso está la aprobación.
+El código rechaza una regla mal armada, con una cita que no está en el documento o con un número cuando la cita no dice ninguno. No puede saber si el modelo entendió bien la frase: para eso está la aprobación.
 
 ### Quién ve cada alerta
 
 - **El asesor de la oferta**, desde el principio. La puede cerrar con un motivo escrito, como "Excepción a la tabla de fees aprobada por Ernesto".
 - **Su subdirector y su director**, a los dos días hábiles si sigue abierta. También la pueden cerrar, con motivo. Las que cerró el asesor las ven enseguida, en la lista de cerradas.
 - **Los socios**, nunca.
+
+Si la oferta no tiene asesor, o ya no está en el organigrama, la ve enseguida la dirección de Ventas.
 
 El motivo se copia como nota interna en la cotización.
 
@@ -57,8 +59,9 @@ El motivo se copia como nota interna en la cotización.
 - **La oferta se corrige.** La alerta se cierra sola.
 - **Se modifica y sigue sin cumplir la misma política.** Se actualiza la misma alerta.
 - **Se modifica y no cumple otra política.** Se crea otra alerta, también con su hora de margen.
-- **Se cancela.** Sus alertas se cierran.
+- **Se cancela.** Sus alertas se cierran. Si se vuelve a enviar, se revisa de nuevo.
 - **Cambia una regla.** Vale para las ofertas nuevas o modificadas. Las ya revisadas no se vuelven a mirar por eso. Una política que se aprueba por primera vez sí se aplica a todas las que siguen enviadas.
+- **Se retira una regla.** Sus alertas siguen abiertas mientras la oferta no cambie, y se cierran cuando cambia.
 - **Falta un dato.** Queda como "No se pudo comprobar", nunca como correcta.
 
 De cada oferta se guarda solo la última versión. La alerta conserva los valores que no cumplían.
@@ -188,6 +191,8 @@ Pruebas: `uv run pytest`. No usan la clave de NVIDIA ni el servidor de Qdrant. L
 - Solo datos ficticios. Los [términos de prueba de NVIDIA](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) prohíben datos personales y uso en producción, y LangSmith guarda las consultas.
 - En Políticas y Alertas se elige "Ver como" en una lista. No es seguridad: cualquiera puede elegir a otra persona, y ese nombre queda registrado en aprobaciones y motivos.
 - Solo se revisan las cotizaciones de Ventas. Las de Legales quedan para más adelante.
+- Odoo no guarda cuándo se envió una cotización. Janus toma su última modificación cuando la ve enviada por primera vez, así que puede ser unas horas posterior al envío. Para las que ya estaban enviadas al empezar usa la fecha de la cotización.
+- Si una cotización tiene varios servicios de Ventas, se revisa solo el primero.
 - Los feriados cuentan como días hábiles.
 - Si una cotización en dólares no dice el tipo de cambio, se usa el de `PESOS_POR_DOLAR`, que es inventado.
 - No hay usuarios ni permisos: la página y las API solo escuchan en esta computadora.

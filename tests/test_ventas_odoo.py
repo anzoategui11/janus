@@ -21,7 +21,7 @@ EMPLEADOS = [
 
 def cotizacion(id, **otros):
     return {
-        "id": id, "name": f"S{id}", "state": "sent", "date_order": "2026-12-16 14:22:00", "validity_date": "2027-01-25",
+        "id": id, "name": f"S{id}", "state": "sent", "date_order": "2026-12-16 14:22:00", "write_date": "2026-12-29 12:00:00", "validity_date": "2027-01-25",
         "user_id": [62, "Micaela"],
     } | otros
 
@@ -58,9 +58,9 @@ class OdooFalso:
         self.notas.append(nota)
 
 
-def leer(cotizaciones, renglones, seguidas=(), desde=None):
+def leer(cotizaciones, renglones, seguidas=(), desde=None, envios={}):
     odoo = OdooFalso(cotizaciones, renglones)
-    return VentasEnOdoo(odoo, Decimal(1500)).ofertas(seguidas, desde), odoo
+    return VentasEnOdoo(odoo, Decimal(1500)).ofertas(seguidas, envios, desde), odoo
 
 
 def test_alquiler_con_los_datos_de_la_ficha():
@@ -95,6 +95,34 @@ def test_sin_datos_no_inventa():
 def test_el_dia_del_envio_es_el_argentino():
     [oferta], _ = leer([cotizacion(9, date_order="2026-12-19 01:30:00")], [renglon(9, 2, "x", 1.0)])
     assert (oferta.enviada, oferta.asesor_de_licencia) == (date(2026, 12, 18), True)
+
+
+REVISION = datetime(2026, 12, 29, 11, tzinfo=UTC)
+
+
+@pytest.mark.parametrize(
+    "otros, desde, envios, enviada, de_licencia",
+    [
+        # Creada durante la licencia y enviada después: la primera vez que se ve, vale la última modificación.
+        ({}, REVISION, {}, date(2026, 12, 29), False),
+        # Ya estaba enviada al empezar: queda la fecha de la cotización.
+        ({}, None, {}, date(2026, 12, 16), True),
+        # Creada antes y enviada durante la licencia.
+        ({"date_order": "2026-12-01 14:00:00", "write_date": "2026-12-17 14:00:00"}, REVISION, {}, date(2026, 12, 17), True),
+        # Ya conocida: ni una modificación ni la confirmación cambian el día del envío.
+        ({}, REVISION, {9: date(2026, 12, 17)}, date(2026, 12, 17), True),
+        ({"state": "sale", "date_order": "2026-12-29 11:30:00"}, REVISION, {9: date(2026, 12, 17)}, date(2026, 12, 17), True),
+    ],
+)
+def test_fecha_de_envio(otros, desde, envios, enviada, de_licencia):
+    [oferta], _ = leer([cotizacion(9, **otros)], [renglon(9, 2, "x", 1.0)], desde=desde, envios=envios)
+    assert (oferta.enviada, oferta.asesor_de_licencia) == (enviada, de_licencia)
+
+
+def test_no_suma_honorarios_de_servicios_distintos():
+    compraventa = renglon(9, 1, "Honorarios [CP-005]", 9_600_000.0)
+    [oferta], _ = leer([cotizacion(9)], [compraventa, renglon(9, 2, "Otro servicio", 180_000.0), compraventa])
+    assert (oferta.operacion, oferta.honorarios) == (Operacion.COMPRAVENTA_COMERCIAL, Decimal(19_200_000))
 
 
 def test_saltea_lo_que_no_es_de_ventas_y_los_borradores():
