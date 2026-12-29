@@ -48,6 +48,8 @@ Cada corrida reemplaza la copia completa, sin guardar versiones. Si algo falla, 
 
 Hace falta `ODOO_CLAVE` en `.env`: la clave de API del usuario `janus` de Odoo. Es de solo lectura y dura 90 días como máximo. Se renueva con `odoo/seed/seed_janus.py`, en la carpeta de InmoPlus.
 
+Ese usuario tiene otra clave, `ODOO_CLAVE_COMENTARIOS`, para comentar en las cotizaciones. Todavía no la usa ninguna historia, y las importaciones no la reciben.
+
 ## Contenedores
 
 ```mermaid
