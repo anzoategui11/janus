@@ -10,6 +10,16 @@ services:
     restart: unless-stopped
   principal:
     build: {context: ., target: principal}
+    # Solo lo que usa: la importación de Drive, con su clave y la de NVIDIA, corre fuera de Docker.
+    environment:
+      PRINCIPAL_POSTGRES_URL: postgresql://janus:janus@postgres-principal:5432/principal
+      ODOO_URL: http://host.docker.internal:8069
+      ODOO_BASE: ${ODOO_BASE:-inmoplus}
+      ODOO_CLAVE: ${ODOO_CLAVE:-}
+      ODOO_CLAVE_COMENTARIOS: ${ODOO_CLAVE_COMENTARIOS:-}
+      PESOS_POR_DOLAR: ${PESOS_POR_DOLAR:-1500}
+    depends_on:
+      postgres-principal: {condition: service_healthy}
     ports: ["127.0.0.1:8000:8000"]
     restart: unless-stopped
   api:

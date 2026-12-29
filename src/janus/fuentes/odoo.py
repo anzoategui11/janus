@@ -1,4 +1,4 @@
-"""Lee registros de Odoo por su API JSON-2. No sabe para qué se usan."""
+"""Lee registros de Odoo y agrega notas internas por su API JSON-2. No sabe para qué se usan."""
 
 from html.parser import HTMLParser
 
@@ -33,7 +33,18 @@ class Odoo:
             if len(pagina) < _POR_PAGINA:
                 return registros
 
-    def _pedir(self, metodo: str, **datos) -> list[dict]:
+    def anotar(self, modelo: str, id: int, cuerpo: str, avisar_a: list[int]) -> None:
+        """Agrega una nota interna: la ven solo los usuarios de Odoo, nunca el cliente. Avisa a esos contactos."""
+        self._pedir(
+            f"{modelo}/message_post",
+            ids=[id],
+            body=cuerpo,
+            body_is_html=True,
+            subtype_xmlid="mail.mt_note",
+            partner_ids=avisar_a,
+        )
+
+    def _pedir(self, metodo: str, **datos):
         try:
             respuesta = self._sesion.post(f"{self._url}/json/2/{metodo}", json=datos, timeout=60)
         except requests.ConnectionError as error:

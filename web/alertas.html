@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alertas · Janus</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="gestion.css">
+  <script type="module" src="alertas.js"></script>
+</head>
+<body>
+  <header>
+    <a href="./">Janus</a>
+    <nav aria-label="Políticas y alertas">
+      <a href="politicas.html">Políticas</a>
+      <a href="alertas.html" aria-current="page">Alertas</a>
+    </nav>
+    <label>Ver como <select id="persona"><option value="">Elegí una persona</option></select></label>
+  </header>
+
+  <main>
+    <h1>Alertas</h1>
+    <p class="nota">Ofertas enviadas que no cumplen una política aprobada. Los primeros dos días hábiles las ve solo el asesor. Después, también quienes lo conducen.</p>
+    <p id="aviso" role="alert"></p>
+    <section id="abiertas" hidden><h2>Abiertas</h2><div></div></section>
+    <section id="sin-comprobar" hidden><h2>No se pudo comprobar</h2><div></div></section>
+    <section id="cerradas" hidden><h2>Cerradas</h2><div></div></section>
+  </main>
+</body>
+</html>

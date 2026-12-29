@@ -1,6 +1,6 @@
 # Janus
 
-Infraestructura de IA para los procesos internos de InmoPlus. Tiene una página web con el chatbot de consultas legales (historia #1) y un programa principal, donde se van a sumar las demás historias. Por ahora, ese programa solo importa las políticas y los comentarios sobre clientes de InmoPlus.
+Infraestructura de IA para los procesos internos de InmoPlus. Tiene una página web con el chatbot de consultas legales (historia #1) y un programa principal con las demás. Ese programa avisa cuando una oferta no cumple una política interna (historia #2) e importa los comentarios sobre clientes (historia #5).
 
 ## Consultas legales
 
@@ -20,9 +20,63 @@ Un abogado pregunta en lenguaje natural y Janus responde con artículos del Cód
 
 El código muestra una cita solo si el artículo estaba entre los que recibió el modelo. Eso evita citas inventadas, pero no asegura que el modelo haya interpretado bien el artículo.
 
+## Políticas y alertas
+
+La dirección escribe sus políticas como siempre, en documentos de Drive. Janus propone reglas exactas a partir de ellos, un socio o un director las aprueba, y cada oferta que no las cumple genera una alerta.
+
+1. **Leer.** `janus-importar-politicas` trae los documentos y el modelo separa lo que se puede comprobar de lo que no. Recibe solo el texto de la política, nunca datos de clientes ni de ofertas.
+2. **Aprobar.** En la página Políticas cada regla aparece en una frase exacta, al lado de la cita de la que salió. Ninguna se aplica sin aprobación. Si el documento cambia, la regla aprobada sigue vigente hasta que se apruebe la nueva.
+3. **Revisar.** Cada hora, de lunes a viernes de 9 a 18 de Argentina, Janus lee de Odoo las cotizaciones de Ventas enviadas y las compara con las reglas. En esta parte no interviene ningún modelo.
+4. **Avisar.** Si la oferta sigue sin cumplir en la revisión siguiente, crea la alerta y deja una nota interna en la cotización, que el cliente no ve.
+
+**Janus avisa después del envío, no antes, a propósito.** Quienes venden no quieren que se meta demasiado en su trabajo: no frena ofertas ni pide permiso, y da al menos una hora para corregir un error sin que quede registrado.
+
+### Qué puede ser una regla
+
+La lista es cerrada, y está en `reglas.py`. Lo que no entra queda como "no automatizable", con la cita y el motivo. "Dentro de lo razonable" no se convierte en un número.
+
+| Dato de la oferta | Ejemplo |
+|---|---|
+| Honorarios | Distintos del 4% del precio, en compraventa comercial |
+| Meses de validez | Más de 2 |
+| Asesor de licencia el día del envío | Sí |
+| Asesor del equipo que corresponde a la operación | No |
+
+El código rechaza una regla mal armada o con una cita que no está en el documento. No puede saber si el modelo entendió bien la frase: para eso está la aprobación.
+
+### Quién ve cada alerta
+
+- **El asesor de la oferta**, desde el principio. La puede cerrar con un motivo escrito, como "Excepción a la tabla de fees aprobada por Ernesto".
+- **Su subdirector y su director**, a los dos días hábiles si sigue abierta. También la pueden cerrar, con motivo. Las que cerró el asesor las ven enseguida, en la lista de cerradas.
+- **Los socios**, nunca.
+
+El motivo se copia como nota interna en la cotización.
+
+### Cuando algo cambia
+
+- **La oferta se corrige.** La alerta se cierra sola.
+- **Se modifica y sigue sin cumplir la misma política.** Se actualiza la misma alerta.
+- **Se modifica y no cumple otra política.** Se crea otra alerta, también con su hora de margen.
+- **Se cancela.** Sus alertas se cierran.
+- **Cambia una regla.** Vale para las ofertas nuevas o modificadas. Las ya revisadas no se vuelven a mirar por eso. Una política que se aprueba por primera vez sí se aplica a todas las que siguen enviadas.
+- **Falta un dato.** Queda como "No se pudo comprobar", nunca como correcta.
+
+De cada oferta se guarda solo la última versión. La alerta conserva los valores que no cumplían.
+
+### Ponerlo en marcha
+
+Hacen falta `NVIDIA_API_KEY`, `DRIVE_CLAVE`, `ODOO_CLAVE` y `ODOO_CLAVE_COMENTARIOS` en `.env`. El usuario `janus` de Odoo tiene que poder leer los renglones de las cotizaciones y las licencias.
+
+```powershell
+docker compose up -d --build principal
+uv run janus-importar-politicas
+```
+
+Después se aprueban las reglas en <http://127.0.0.1:8080/politicas.html>. Para no esperar a la próxima hora está `uv run janus-revisar-ofertas`, que respeta el mismo margen.
+
 ## Importar políticas
 
-Las políticas de InmoPlus están sueltas en su Google Drive, en .docx, .txt y .pdf. Janus guarda una copia propia, tal como están escritas: interpretarlas es tarea de la historia #2.
+Las políticas de InmoPlus están sueltas en su Google Drive, en .docx, .txt y .pdf. Janus guarda una copia propia, tal como están escritas, y después propone reglas para las que cambiaron. El modelo tarda cerca de un minuto por documento.
 
 ```powershell
 docker compose up -d postgres-principal
@@ -32,7 +86,7 @@ uv run janus-importar-politicas
 - **Qué se importa.** Lo que se comparta, como lector, con la cuenta de servicio de Janus. Compartir un archivo es la forma de elegirlo, y Janus no puede modificarlo. Un archivo recién compartido puede tardar unos minutos en aparecer.
 - **Qué informa.** Los documentos nuevos, los modificados y los retirados (borrados o que se dejaron de compartir). Solo lo nota al correrlo.
 - **Qué guarda.** Cada versión queda en PostgreSQL. Las anteriores se conservan, para poder mostrar en qué texto se basó una alerta.
-- **Si algo falla, no cambia nada.** Pasa si un archivo no se puede leer, como un escaneo sin texto, o si Drive no devuelve ninguno.
+- **Si falla la lectura de Drive, no cambia nada.** Pasa si un archivo no se puede leer, como un escaneo sin texto, o si Drive no devuelve ninguno. Si falla el modelo con un documento, se reintenta en la importación siguiente.
 
 Hace falta `DRIVE_CLAVE` en `.env`: la ruta de la clave .json de la cuenta de servicio. Conviene guardarla fuera del repositorio y de carpetas que se sincronicen con la nube.
 
@@ -48,7 +102,7 @@ Cada corrida reemplaza la copia completa, sin guardar versiones. Si algo falla, 
 
 Hace falta `ODOO_CLAVE` en `.env`: la clave de API del usuario `janus` de Odoo. Es de solo lectura y dura 90 días como máximo. Se renueva con `odoo/seed/seed_janus.py`, en la carpeta de InmoPlus.
 
-Ese usuario tiene otra clave, `ODOO_CLAVE_COMENTARIOS`, para comentar en las cotizaciones. Todavía no la usa ninguna historia, y las importaciones no la reciben.
+Ese usuario tiene otra clave, `ODOO_CLAVE_COMENTARIOS`, que permite escribir. Odoo no la puede limitar a los comentarios, así que el límite está en el código: solo la usa `NotasEnOdoo`, que agrega notas internas y nada más.
 
 ## Contenedores
 
@@ -60,19 +114,21 @@ flowchart LR
     ley["argentina.gob.ar"] --> indexar
     subgraph docker["Docker, en esta computadora"]
         web["web :8080<br/>entrega la página y reenvía"] --> api
-        web --> principal["principal :8000<br/>otras historias"]
-        principal ~~~ basep[("postgres-principal :5434<br/>políticas e interacciones")]
+        web --> principal["principal :8000<br/>políticas y alertas"]
+        principal --> basep[("postgres-principal :5434<br/>políticas, ofertas,<br/>alertas e interacciones")]
         api["api :8100<br/>pasos de la consulta"] --> embeddings["embeddings :8200<br/>textos a vectores"]
         api --> postgres[("postgres :5433<br/>conversaciones")]
         api --> qdrant[("qdrant :6333<br/>artículos y vectores")]
     end
     drive["Google Drive"] --> importar["janus-importar-politicas (a mano)"] --> basep
-    odoo["Odoo"] --> interacciones["janus-importar-interacciones (a mano)"] --> basep
+    principal -- "lee ofertas, deja notas internas" --> odoo["Odoo"]
+    importar --> nvidia
+    odoo --> interacciones["janus-importar-interacciones (a mano)"] --> basep
     api --> nvidia["NVIDIA: redacta"]
     api -.-> langsmith["LangSmith: trazas"]
 ```
 
-Cada imagen instala solo lo que usa. El modelo de embeddings viaja dentro de la suya y la clave de NVIDIA llega solo a la API. Los puertos se abren únicamente para esta computadora.
+Cada imagen instala solo lo que usa. El modelo de embeddings viaja dentro de la suya y la clave de NVIDIA llega solo a la API del chatbot. Los puertos se abren únicamente para esta computadora.
 
 ## Puesta en marcha
 
@@ -101,9 +157,14 @@ La página está en `web/`, sin framework ni compilación. `nginx.conf` la entre
 `src/janus/fuentes` entra a Google Drive y a Odoo y devuelve texto y registros, sin saber para qué se usan. Cada historia declara en sus `puertos.py` qué necesita y tiene su propio adaptador. La primera es `src/janus/principal/politicas`:
 
 - `dominio.py`: el documento y la comparación entre lo leído y lo guardado.
-- `puertos.py`: `FuenteDePoliticas`, que solo lee, y `RepositorioDeDocumentos`, la copia de Janus.
-- `servicio.py`: el caso de uso, `importar`. No conoce Drive ni PostgreSQL.
-- `adaptadores/`, `arranque.py` e `importar.py`: Drive y PostgreSQL, la conexión entre las partes y el comando.
+- `reglas.py`: la lista cerrada de datos y comparaciones, y cómo una regla mira una oferta.
+- `politica.py` y `ofertas.py`: los dos agregados, que cuidan sus propias reglas. Uno es la política con su propuesta y lo vigente. El otro es la oferta con sus alertas.
+- `personas.py` y `calendario.py`: quién aprueba y quién conduce a quién, y el horario de Argentina.
+- `mensajes.py`, `bus.py` y `manejadores.py`: los comandos, los eventos y quién los atiende. Si falla un comando, se entera quien lo pidió. Si falla un evento, como publicar una nota, lo ya guardado queda y se reintenta.
+- `puertos.py`: lo que necesita de afuera, incluida la unidad de trabajo: una transacción por agregado.
+- `servicio.py`: `importar`, `interpretar` y `revisar_ofertas`. No conoce Drive, Odoo ni PostgreSQL.
+- `adaptadores/` y `arranque.py`: Drive, Odoo, NVIDIA y PostgreSQL, y la conexión entre las partes.
+- `api.py`, `importar.py` y `revisar.py`: las entradas.
 
 `src/janus/principal/perfiles` repite esa forma con las interacciones de Odoo.
 
@@ -125,4 +186,8 @@ Pruebas: `uv run pytest`. No usan la clave de NVIDIA ni el servidor de Qdrant. L
 - La lista de conversaciones es una sola para quien use esta computadora. Todavía no se pueden borrar, renombrar ni buscar.
 - Solo ley vigente: no contempla contratos que sigan reglas anteriores.
 - Solo datos ficticios. Los [términos de prueba de NVIDIA](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) prohíben datos personales y uso en producción, y LangSmith guarda las consultas.
+- En Políticas y Alertas se elige "Ver como" en una lista. No es seguridad: cualquiera puede elegir a otra persona, y ese nombre queda registrado en aprobaciones y motivos.
+- Solo se revisan las cotizaciones de Ventas. Las de Legales quedan para más adelante.
+- Los feriados cuentan como días hábiles.
+- Si una cotización en dólares no dice el tipo de cambio, se usa el de `PESOS_POR_DOLAR`, que es inventado.
 - No hay usuarios ni permisos: la página y las API solo escuchan en esta computadora.

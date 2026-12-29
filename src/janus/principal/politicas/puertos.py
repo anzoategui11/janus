@@ -1,9 +1,15 @@
 """Lo que las políticas necesitan de afuera."""
 
-from collections.abc import Sequence
-from typing import Protocol
+from collections.abc import Collection, Sequence
+from datetime import datetime
+from typing import Protocol, Self
 
 from .dominio import Cambio, DocumentoDePolitica
+from .mensajes import Evento
+from .ofertas import Nota, OfertaRevisada
+from .personas import Persona
+from .politica import NoAutomatizable, Politica
+from .reglas import Oferta, Regla
 
 
 class FuenteDePoliticas(Protocol):
@@ -22,3 +28,59 @@ class RepositorioDeDocumentos(Protocol):
     async def guardar(self, cambios: Sequence[Cambio]) -> None:
         """Todos los cambios o ninguno."""
         ...
+
+
+class InterpreteDePoliticas(Protocol):
+    async def leer(self, documento: DocumentoDePolitica) -> tuple[list[Regla], list[NoAutomatizable]]:
+        """Las reglas que se pueden comprobar y lo que no se puede automatizar, con su motivo."""
+        ...
+
+
+class Ventas(Protocol):
+    """Las cotizaciones y las personas de InmoPlus. Solo se leen."""
+
+    def ofertas(self, seguidas: Collection[int], desde: datetime | None) -> list[Oferta]:
+        """Las enviadas, las seguidas en cualquier estado y las que se confirmaron a partir de esa fecha."""
+        ...
+
+    def personas(self) -> list[Persona]: ...
+
+
+class Notas(Protocol):
+    def publicar(self, oferta: Oferta, nota: Nota) -> None:
+        """Deja una nota interna en la cotización, que el cliente no ve."""
+        ...
+
+
+class RepositorioDePoliticas(Protocol):
+    async def obtener(self, documento: str) -> Politica | None: ...
+
+    async def todas(self) -> list[Politica]: ...
+
+    async def guardar(self, politica: Politica) -> None: ...
+
+
+class RepositorioDeOfertas(Protocol):
+    async def obtener(self, id: int) -> OfertaRevisada | None: ...
+
+    async def todas(self) -> list[OfertaRevisada]: ...
+
+    async def guardar(self, revisada: OfertaRevisada) -> None: ...
+
+
+class UnidadDeTrabajo(Protocol):
+    """Una transacción. Si se sale sin confirmar, no queda nada."""
+
+    politicas: RepositorioDePoliticas
+    ofertas: RepositorioDeOfertas
+    eventos: list[Evento]  # los de lo que se guardó y confirmó
+
+    async def __aenter__(self) -> Self: ...
+
+    async def __aexit__(self, *error) -> None: ...
+
+    async def confirmar(self) -> None: ...
+
+    async def ultima_revision(self) -> datetime | None: ...
+
+    async def anotar_revision(self, momento: datetime) -> None: ...

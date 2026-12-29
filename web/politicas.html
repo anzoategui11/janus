@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Políticas · Janus</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="gestion.css">
+  <script type="module" src="politicas.js"></script>
+</head>
+<body>
+  <header>
+    <a href="./">Janus</a>
+    <nav aria-label="Políticas y alertas">
+      <a href="politicas.html" aria-current="page">Políticas</a>
+      <a href="alertas.html">Alertas</a>
+    </nav>
+    <label>Ver como <select id="persona"><option value="">Elegí una persona</option></select></label>
+  </header>
+
+  <main>
+    <h1>Políticas</h1>
+    <p class="nota">Janus lee los documentos de Drive y propone reglas exactas. Ninguna se aplica hasta que la aprueba un socio o un director. Lo que no tiene un único significado queda afuera, con el motivo.</p>
+    <p id="aviso" role="alert"></p>
+    <div id="politicas"></div>
+  </main>
+</body>
+</html>

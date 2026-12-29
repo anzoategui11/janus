@@ -17,6 +17,7 @@ janus-api = "janus.consultas_legales.api:main"
 janus-chat = "janus.consultas_legales.cli:main"
 janus-importar-politicas = "janus.principal.politicas.importar:main"
 janus-importar-interacciones = "janus.principal.perfiles.importar:main"
+janus-revisar-ofertas = "janus.principal.politicas.revisar:main"
 
 [dependency-groups]
 dev = ["pytest>=9"]
@@ -34,10 +35,12 @@ embeddings = ["fastembed>=0.10"]
 principal = [
     "asyncpg>=0.31",
     "google-auth>=2.40",
+    "langchain-nvidia-ai-endpoints>=1.5",
     "pypdf>=6",
     "python-docx>=1.2",
     "python-dotenv>=1.0",
     "requests>=2.32",
+    "tzdata>=2026.1",
 ]
 
 [tool.uv]
