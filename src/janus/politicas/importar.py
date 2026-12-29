@@ -6,7 +6,7 @@ import logging
 from janus.fuentes.drive import ArchivoIlegible
 
 from . import arranque
-from .servicio import FuenteVacia, importar, interpretar
+from .servicio.casos_de_uso import FuenteVacia, importar, interpretar
 
 
 async def _importar() -> None:

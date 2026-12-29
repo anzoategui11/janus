@@ -15,9 +15,9 @@ janus-indexar = "janus.consultas_legales.indexar:main"
 janus-embeddings = "janus.embeddings.servicio:main"
 janus-api = "janus.consultas_legales.api:main"
 janus-chat = "janus.consultas_legales.cli:main"
-janus-importar-politicas = "janus.principal.politicas.importar:main"
-janus-importar-interacciones = "janus.principal.perfiles.importar:main"
-janus-revisar-ofertas = "janus.principal.politicas.revisar:main"
+janus-importar-politicas = "janus.politicas.importar:main"
+janus-importar-interacciones = "janus.perfiles.importar:main"
+janus-revisar-ofertas = "janus.politicas.revisar:main"
 
 [dependency-groups]
 dev = ["pytest>=9"]

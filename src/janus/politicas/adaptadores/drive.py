@@ -2,7 +2,7 @@
 
 from janus.fuentes.drive import Drive
 
-from ..dominio import DocumentoDePolitica
+from ..dominio.politica import DocumentoDePolitica
 
 
 class PoliticasEnDrive:

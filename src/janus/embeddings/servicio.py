@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 MODELO_SIGNIFICADO = "jinaai/jina-embeddings-v2-base-es"
 MODELO_PALABRAS = "Qdrant/bm25"
 # La carpeta temporal que usa FastEmbed por defecto se puede borrar sola.
-CARPETA = Path(__file__).parents[3] / "fastembed_cache"
+CARPETA = Path(__file__).parents[3] / ".cache" / "fastembed"
 
 
 class Pedido(BaseModel):

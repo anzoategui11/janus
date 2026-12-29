@@ -9,9 +9,9 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI
 
-from .politicas import arranque
-from .politicas.api import rutas
-from .politicas.revisar import revisar_cada_hora
+from janus.politicas import arranque
+from janus.politicas.api import rutas
+from janus.politicas.revisar import revisar_cada_hora
 
 
 @asynccontextmanager

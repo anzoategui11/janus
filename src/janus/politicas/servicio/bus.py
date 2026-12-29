@@ -4,8 +4,8 @@ import logging
 from collections import deque
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 
-from .mensajes import Comando, Evento
-from .puertos import UnidadDeTrabajo
+from ..dominio.mensajes import Comando, Evento
+from ..puertos import UnidadDeTrabajo
 
 type Manejador = Callable[[Comando | Evento, UnidadDeTrabajo], Awaitable[None]]
 

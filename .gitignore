@@ -23,7 +23,7 @@ __pycache__/
 # Vectores y modelos descargados
 /vectores/
 /qdrant*/
-fastembed_cache/
+/.cache/
 *.npy
 *.npz
 *.faiss

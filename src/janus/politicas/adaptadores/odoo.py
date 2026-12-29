@@ -8,10 +8,10 @@ from html import escape
 
 from janus.fuentes.odoo import Odoo, sin_html
 
-from ..calendario import ARGENTINA
-from ..ofertas import Nota
-from ..personas import Persona, Rol
-from ..reglas import Estado, Oferta, Operacion
+from ..dominio.calendario import ARGENTINA
+from ..dominio.ofertas import Nota
+from ..dominio.personas import Persona, Rol
+from ..dominio.reglas import Estado, Oferta, Operacion
 
 # Código del servicio y equipo de Ventas que lo atiende. Una cotización sin ninguno de estos no es de Ventas.
 _SERVICIOS = {

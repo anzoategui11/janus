@@ -8,14 +8,12 @@ from datetime import UTC, datetime
 
 import asyncpg
 import pytest
-
-from test_ofertas import HORA, HONORARIOS, LUNES, MAL, SOCIA
+from test_ofertas import HONORARIOS, HORA, LUNES, MAL, SOCIA
 from test_reglas import CUATRO, OFERTA
 
-from janus.principal.politicas.adaptadores.postgres import DocumentosEnPostgres, unidades
-from janus.principal.politicas.dominio import Cambio, DocumentoDePolitica, Tipo
-from janus.principal.politicas.ofertas import OfertaRevisada, ReglaVigente
-from janus.principal.politicas.politica import NoAutomatizable, Politica
+from janus.politicas.adaptadores.postgres import DocumentosEnPostgres, unidades
+from janus.politicas.dominio.ofertas import OfertaRevisada, ReglaVigente
+from janus.politicas.dominio.politica import Cambio, DocumentoDePolitica, NoAutomatizable, Politica, Tipo
 
 URL = os.environ.get("PRINCIPAL_POSTGRES_URL", "postgresql://janus:janus@127.0.0.1:5434/principal")
 UNO = DocumentoDePolitica("1", "gastos.txt", "Estamos gastando\nmucho.", datetime(2026, 12, 1, tzinfo=UTC), "https://a")

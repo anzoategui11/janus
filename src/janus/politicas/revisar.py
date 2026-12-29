@@ -7,10 +7,10 @@ from datetime import UTC, datetime, timedelta
 from janus.fuentes.odoo import ErrorDeOdoo
 
 from . import arranque
-from .bus import Bus
-from .calendario import proxima_revision
+from .dominio.calendario import proxima_revision
 from .puertos import Ventas
-from .servicio import revisar_ofertas
+from .servicio.bus import Bus
+from .servicio.casos_de_uso import revisar_ofertas
 
 log = logging.getLogger(__name__)
 

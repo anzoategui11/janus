@@ -5,10 +5,10 @@ from decimal import Decimal
 
 import pytest
 
-from janus.principal.politicas.adaptadores.odoo import NotasEnOdoo, VentasEnOdoo
-from janus.principal.politicas.ofertas import Nota
-from janus.principal.politicas.personas import Rol
-from janus.principal.politicas.reglas import Estado, Operacion
+from janus.politicas.adaptadores.odoo import NotasEnOdoo, VentasEnOdoo
+from janus.politicas.dominio.ofertas import Nota
+from janus.politicas.dominio.personas import Rol
+from janus.politicas.dominio.reglas import Estado, Operacion
 
 EMPLEADOS = [
     {"id": 1, "name": "Ernesto", "job_title": "Presidente y Fundador", "user_id": [55, "Ernesto"], "parent_id": False},
