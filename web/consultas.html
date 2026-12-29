@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consultas legales · Janus</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="consultas.css">
+  <script type="module" src="consultas.js"></script>
+</head>
+<body>
+  <header>
+    <a href="./">Janus</a>
+    <h1>Consultas legales</h1>
+    <button id="ver-conversaciones" type="button" aria-expanded="false" aria-controls="conversaciones">Conversaciones</button>
+    <button id="nueva" type="button">Nueva conversación</button>
+  </header>
+
+  <nav id="conversaciones" aria-labelledby="titulo-conversaciones">
+    <h2 id="titulo-conversaciones">Conversaciones</h2>
+    <p id="sin-conversaciones">Todavía no hay ninguna guardada.</p>
+    <ul id="lista"></ul>
+  </nav>
+
+  <main>
+    <div id="turnos">
+      <div id="bienvenida">
+        <h2>¿Qué necesitás consultar?</h2>
+        <p>Janus busca en el Código Civil y Comercial vigente y responde citando los artículos.</p>
+        <div id="ejemplos">
+          <button type="button">¿Cuánto dura un alquiler de vivienda si el contrato no fija plazo?</button>
+          <button type="button">¿El inquilino puede irse antes de que termine el contrato?</button>
+          <button type="button">¿Hasta cuándo responde el garante?</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pie">
+      <div class="filtros">
+        <div id="filtros"></div>
+        <button id="agregar-filtro" type="button" aria-expanded="false" aria-controls="nuevo-filtro">+ Agregar filtro</button>
+      </div>
+      <form id="nuevo-filtro" hidden>
+        <label for="campo">Buscar solo en</label>
+        <select id="campo">
+          <option value="articulo" data-ejemplo="1198">artículo</option>
+          <option value="capitulo" data-ejemplo="Locación">capítulo</option>
+          <option value="libro" data-ejemplo="3 (0 es el Título Preliminar)">libro</option>
+        </select>
+        <input id="valor" aria-label="Valor del filtro" placeholder="1198" maxlength="120" autocomplete="off" required>
+        <button type="submit">Aplicar</button>
+      </form>
+      <form id="consulta">
+        <label for="pregunta" class="oculto">Tu pregunta</label>
+        <textarea id="pregunta" rows="2" maxlength="4000" placeholder="Escribí tu pregunta" required></textarea>
+        <button id="enviar" type="submit">Enviar</button>
+      </form>
+      <p class="nota">Usá solo datos ficticios: las preguntas se envían a NVIDIA.</p>
+    </div>
+  </main>
+
+  <aside aria-labelledby="titulo-articulos">
+    <h2 id="titulo-articulos">Artículos citados</h2>
+    <p id="sin-articulos">Acá aparecen los artículos de cada respuesta, con su texto completo.</p>
+    <div id="articulos"></div>
+  </aside>
+</body>
+</html>

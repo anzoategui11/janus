@@ -10,6 +10,7 @@ dependencies = [
 ]
 
 [project.scripts]
+janus-principal = "janus.principal.api:main"
 janus-indexar = "janus.consultas_legales.indexar:main"
 janus-embeddings = "janus.embeddings.servicio:main"
 janus-api = "janus.consultas_legales.api:main"
@@ -18,6 +19,7 @@ janus-chat = "janus.consultas_legales.cli:main"
 [dependency-groups]
 dev = ["pytest>=9"]
 consultas = [
+    "asyncpg>=0.31",
     "beautifulsoup4>=4.15",
     "httpx>=0.29,<1",
     "langchain-nvidia-ai-endpoints>=1.5",

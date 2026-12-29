@@ -1,0 +1,106 @@
+:root {
+  --panel: light-dark(#f3f5fa, #18213f);
+  --marcado: light-dark(#fbdcd8, #4d2430);
+  --error: light-dark(#a9271c, #ff9d90);
+}
+
+html, body { height: 100%; }
+
+body {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 270px minmax(0, 1fr) 380px;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+h2 { margin: 0 0 12px; font-size: 18px; }
+[hidden] { display: none !important; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px 24px;
+  background: #c42f22;
+  color: #fff;
+}
+header a { font-size: 22px; font-weight: 800; text-decoration: none; }
+h1 { flex: 1; margin: 0; font-size: 20px; font-weight: 600; }
+header button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #fff; color: #17203a; font-weight: 700; }
+header :focus-visible { outline-color: #fff; }
+#ver-conversaciones { display: none; }
+
+nav { padding: 24px 12px; overflow-y: auto; background: var(--panel); }
+nav h2, #sin-conversaciones { padding-inline: 12px; }
+#sin-conversaciones, #sin-articulos { margin: 0; color: var(--suave); }
+#lista { margin: 0; padding: 0; list-style: none; }
+#lista button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; text-align: start; }
+#lista button:not(:disabled):hover { background: var(--linea); }
+#lista [aria-current] { background: var(--marcado); font-weight: 600; }
+#lista span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lista time { display: block; color: var(--suave); font-size: 14px; font-weight: 400; }
+
+main { display: flex; flex-direction: column; min-height: 0; }
+#turnos { flex: 1; overflow-y: auto; padding: 24px; }
+#turnos > * { max-width: 720px; margin-inline: auto; }
+
+#bienvenida { padding-top: 8vh; }
+#bienvenida h2 { font-size: 34px; line-height: 1.1; }
+#bienvenida p { margin: 0 0 24px; color: var(--suave); }
+#ejemplos { display: grid; gap: 10px; }
+#ejemplos button { padding: 14px 16px; border: 1px solid var(--linea); border-radius: 8px; background: none; text-align: start; }
+#ejemplos button:hover { border-color: #c42f22; }
+
+.turno { margin-bottom: 36px; }
+.pregunta { width: fit-content; max-width: 85%; margin: 0 0 16px auto; padding: 12px 16px; border-radius: 14px 14px 2px 14px; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pregunta small { display: block; margin-top: 4px; color: var(--suave); font-size: 14px; }
+.etiqueta { width: fit-content; margin: 0 0 8px; padding: 2px 10px; border-radius: 6px; background: var(--amarillo); color: #17203a; font-size: 15px; font-weight: 700; }
+.respuesta { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.espera { color: var(--suave); }
+.cita { padding: 0 6px; border: 0; border-radius: 5px; background: var(--marcado); font-size: 15px; font-weight: 600; }
+.cita:hover { text-decoration: underline; }
+.falla { margin: 8px 0; color: var(--error); font-weight: 600; }
+.ver, .reintentar { min-height: 36px; margin-top: 10px; padding: 0 12px; border: 1px solid var(--linea); border-radius: 8px; background: none; font-size: 15px; }
+
+.pie { width: 100%; max-width: 768px; margin-inline: auto; padding: 8px 24px 12px; }
+.filtros, #filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filtros button { min-height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: none; font-size: 15px; }
+#filtros:empty { display: none; }
+#filtros:empty + #agregar-filtro { padding-left: 0; }
+#filtros button { border-color: #c42f22; background: var(--marcado); }
+#agregar-filtro { color: var(--suave); }
+#nuevo-filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 16px; }
+#nuevo-filtro > :not(label) { min-height: 40px; padding: 0 10px; border: 1px solid var(--linea); border-radius: 8px; background: var(--fondo); }
+#valor { flex: 1 1 140px; }
+#consulta { display: flex; gap: 10px; margin-top: 8px; }
+textarea { flex: 1; padding: 12px; border: 2px solid var(--linea); border-radius: 10px; background: var(--fondo); resize: none; field-sizing: content; min-height: 76px; max-height: 200px; }
+#enviar { padding: 0 22px; border: 0; border-radius: 10px; background: #c42f22; color: #fff; font-weight: 700; }
+.nota { margin: 8px 0 0; color: var(--suave); font-size: 14px; }
+
+aside { padding: 24px; overflow-y: auto; background: var(--panel); }
+article { margin-bottom: 16px; padding: 16px; border: 2px solid transparent; border-radius: 10px; background: var(--fondo); }
+article.elegido { border-color: #c42f22; }
+article h3 { margin: 0; font-size: 18px; }
+article .norma { margin: 0 0 10px; color: var(--suave); font-size: 15px; }
+article .texto { margin: 0 0 10px; font-size: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* En pantallas angostas todo va en una sola columna y la página se desplaza entera. */
+@media (max-width: 1080px) {
+  html, body { height: auto; }
+  body { display: block; }
+  header { flex-wrap: wrap; padding: 10px 16px; }
+  h1 { flex-basis: calc(100% - 100px); }
+  header button { flex: 1; min-width: max-content; padding: 0 10px; }
+  #ver-conversaciones { display: block; }
+  nav { display: none; }
+  nav.abierta { display: block; }
+  main { min-height: 70vh; }
+  #turnos { overflow: visible; padding: 20px 16px; }
+  #bienvenida { padding-top: 0; }
+  .turno { scroll-margin-bottom: 200px; }
+  .pie { position: sticky; bottom: 0; padding-inline: 16px; background: var(--fondo); border-top: 1px solid var(--linea); }
+  aside { padding-inline: 16px; }
+}

@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator, Sequence
 from typing import Protocol
 
-from .dominio import Articulo, Etiqueta, Filtro
+from .dominio import Articulo, Conversacion, Etiqueta, Filtro, Turno
 
 
 class FuenteNormativa(Protocol):
@@ -16,6 +16,18 @@ class FuenteNormativa(Protocol):
 
 class Buscador(Protocol):
     async def buscar(self, consulta: str, filtro: Filtro) -> list[Articulo]: ...
+
+
+class Conversaciones(Protocol):
+    async def turnos(self, conversacion: str) -> list[Turno]:
+        """Del más viejo al más nuevo. Vacía si la conversación no existe."""
+        ...
+
+    async def agregar(self, conversacion: str, turno: Turno) -> None: ...
+
+    async def listar(self) -> list[Conversacion]:
+        """Primero la que se usó hace menos."""
+        ...
 
 
 class Redactor(Protocol):

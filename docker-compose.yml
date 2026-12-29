@@ -1,16 +1,30 @@
 name: janus
 services:
+  web:
+    image: nginx:1.30.9-alpine
+    # Los archivos se leen de la carpeta: para ver un cambio alcanza con recargar la página.
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports: ["127.0.0.1:8080:80"]
+    restart: unless-stopped
+  principal:
+    build: {context: ., target: principal}
+    ports: ["127.0.0.1:8000:8000"]
+    restart: unless-stopped
   api:
     build: {context: ., target: api}
     env_file: .env
     environment:
       QDRANT_URL: http://qdrant:6333
       EMBEDDINGS_URL: http://embeddings:8200
+      POSTGRES_URL: postgresql://janus:janus@postgres:5432/janus
     # Solo se llega desde esta computadora: todavía no hay usuarios ni permisos (historia #9).
     ports: ["127.0.0.1:8100:8100"]
     depends_on:
       embeddings: {condition: service_healthy}
       qdrant: {condition: service_started}
+      postgres: {condition: service_healthy}
     restart: unless-stopped
   embeddings:
     build: {context: ., target: embeddings}
@@ -27,5 +41,17 @@ services:
     ports: ["127.0.0.1:6333:6333"]
     volumes: ["qdrant:/qdrant/storage"]
     restart: unless-stopped
+  postgres:
+    # Conversaciones del chatbot. La clave es simple porque solo se llega desde esta computadora.
+    image: postgres:18-alpine
+    environment: {POSTGRES_USER: janus, POSTGRES_PASSWORD: janus}
+    # 5433, por si otro proyecto ya usa el 5432.
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["postgres:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "janus"]
+      interval: 5s
+    restart: unless-stopped
 volumes:
+  postgres:
   qdrant:

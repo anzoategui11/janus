@@ -10,8 +10,10 @@ from qdrant_client import QdrantClient
 from .adaptadores.codigo_civil import CodigoCivilYComercial
 from .adaptadores.embeddings import EmbeddingsDePalabras, EmbeddingsDeSignificado
 from .adaptadores.nvidia import RedactorConModelo
+from .adaptadores.postgres import ConversacionesEnPostgres
 from .adaptadores.qdrant import NormasEnQdrant
 from .grafo import armar_grafo
+from .puertos import Conversaciones
 
 FUENTES = [CodigoCivilYComercial()]
 
@@ -33,7 +35,11 @@ def normas() -> NormasEnQdrant:
     )
 
 
-def consultas():
+def conversaciones() -> ConversacionesEnPostgres:
+    return ConversacionesEnPostgres(os.environ.get("POSTGRES_URL", "postgresql://janus:janus@127.0.0.1:5433/janus"))
+
+
+def consultas(conversaciones: Conversaciones):
     modelo = ChatNVIDIA(
         model=os.environ.get("MODELO_CHAT", "nvidia/nemotron-3.5-super-vl-120b-a12b"),
         temperature=0,
@@ -43,4 +49,4 @@ def consultas():
         # Sin razonamiento previo: retrasa la primera palabra.
         model_kwargs={"chat_template_kwargs": {"enable_thinking": False}},
     )
-    return armar_grafo(normas(), RedactorConModelo(modelo))
+    return armar_grafo(normas(), RedactorConModelo(modelo), conversaciones)

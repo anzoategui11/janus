@@ -9,12 +9,13 @@ from collections.abc import AsyncIterator
 from dataclasses import asdict
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from .arranque import configurar, consultas
-from .dominio import Filtro
+from .arranque import configurar, consultas, conversaciones
+from .dominio import Conversacion, Filtro, Turno
+from .puertos import Conversaciones
 
 registro = logging.getLogger(__name__)
 
@@ -27,12 +28,12 @@ class FiltroPedido(BaseModel):
 
 class Pedido(BaseModel):
     pregunta: str = Field(min_length=1, max_length=4000)
-    conversacion: str = ""
+    conversacion: str = Field("", max_length=64)
     filtro: FiltroPedido = FiltroPedido()
 
 
-def crear_api(grafo) -> FastAPI:
-    api = FastAPI(title="Janus: consultas legales")
+def crear_api(grafo, conversaciones: Conversaciones, lifespan=None) -> FastAPI:
+    api = FastAPI(title="Janus: consultas legales", lifespan=lifespan)
 
     @api.get("/salud")
     async def salud() -> dict:
@@ -42,6 +43,17 @@ def crear_api(grafo) -> FastAPI:
     async def consultar(pedido: Pedido) -> StreamingResponse:
         return StreamingResponse(_responder(grafo, pedido), media_type="text/event-stream")
 
+    @api.get("/conversaciones")
+    async def listar() -> list[Conversacion]:
+        return await conversaciones.listar()
+
+    @api.get("/conversaciones/{conversacion}")
+    async def abrir(conversacion: str) -> list[Turno]:
+        turnos = await conversaciones.turnos(conversacion)
+        if not turnos:
+            raise HTTPException(404, "No existe esa conversación.")
+        return turnos
+
     return api
 
 
@@ -50,11 +62,14 @@ async def _responder(grafo, pedido: Pedido) -> AsyncIterator[str]:
     primera_palabra = None
     conversacion = pedido.conversacion or uuid.uuid4().hex
     yield _evento("inicio", {"conversacion": conversacion})
-    entrada = {"pregunta": pedido.pregunta, "filtro": Filtro(**pedido.filtro.model_dump())}
+    entrada = {
+        "conversacion": conversacion,
+        "pregunta": pedido.pregunta,
+        "filtro": Filtro(**pedido.filtro.model_dump()),
+    }
     try:
-        async for e in grafo.astream(
-            entrada, {"configurable": {"thread_id": conversacion}}, stream_mode="custom"
-        ):
+        # Con ese metadato, LangSmith agrupa los turnos de una conversación.
+        async for e in grafo.astream(entrada, {"metadata": {"thread_id": conversacion}}, stream_mode="custom"):
             tipo = e.pop("tipo")
             if tipo == "texto" and primera_palabra is None:
                 primera_palabra = _ms(inicio)
@@ -78,5 +93,7 @@ def _evento(tipo: str, datos: dict) -> str:
 
 def main() -> None:
     configurar()
+    guardadas = conversaciones()
+    api = crear_api(consultas(guardadas), guardadas, lifespan=lambda _: guardadas.abiertas())
     # Fuera de Docker solo escucha en esta computadora: todavía no hay usuarios ni permisos (historia #9).
-    uvicorn.run(crear_api(consultas()), host=os.environ.get("JANUS_HOST", "127.0.0.1"), port=8100)
+    uvicorn.run(api, host=os.environ.get("JANUS_HOST", "127.0.0.1"), port=8100)

@@ -1,9 +1,7 @@
-"""Recorrido fijo de una consulta: preparar, buscar y redactar."""
+"""Recorrido fijo de una consulta: preparar, buscar, redactar y guardar."""
 
 from typing import TypedDict
 
-from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 
@@ -12,13 +10,15 @@ from .dominio import (
     Etiqueta,
     Filtro,
     RevisorDeCitas,
+    Turno,
     con_terminos_legales,
     etiquetas_posibles,
+    historial,
+    pregunta_pendiente,
     separar_etiqueta,
 )
-from .puertos import Buscador, Redactor
+from .puertos import Buscador, Conversaciones, Redactor
 
-TURNOS_QUE_RECUERDA = 6
 FUENTES_CERCANAS = 3
 SIN_DATOS_SUFICIENTES = (
     "Con los datos que hay no puedo dar una respuesta firme. "
@@ -27,18 +27,17 @@ SIN_DATOS_SUFICIENTES = (
 
 
 class Estado(TypedDict, total=False):
-    # Entrada de cada turno
+    # Entrada
+    conversacion: str
     pregunta: str
     filtro: Filtro
-    # Se conserva entre turnos
+    # Lo completa cada paso
     historial: list[tuple[str, str]]
-    pregunta_pendiente: str  # la original, si el turno anterior terminó en una repregunta
-    # Se recalcula en cada turno
     pregunta_completa: str
     consulta: str
     ya_repregunto: bool
     articulos: list[Articulo]
-    etiqueta: Etiqueta
+    turno: Turno
 
 
 def no_cubierta(filtro: Filtro) -> str:
@@ -47,20 +46,27 @@ def no_cubierta(filtro: Filtro) -> str:
     return "No encontré en el Código Civil y Comercial artículos que respondan esta consulta."
 
 
-def armar_grafo(buscador: Buscador, redactor: Redactor):
+def armar_grafo(buscador: Buscador, redactor: Redactor, conversaciones: Conversaciones):
     async def preparar(estado: Estado) -> Estado:
         pregunta = estado["pregunta"]
-        historial = estado.get("historial", [])
-        pendiente = estado.get("pregunta_pendiente", "")
+        turnos = await conversaciones.turnos(estado["conversacion"])
+        previo = historial(turnos)
+        pendiente = pregunta_pendiente(turnos)
         if pendiente:
             # Es la respuesta a una repregunta: se une sin gastar una llamada al modelo.
             return {
+                "historial": previo,
                 "consulta": f"{pendiente} {pregunta}",
                 "pregunta_completa": f"{pendiente}\nDato que agregó la persona: {pregunta}",
                 "ya_repregunto": True,
             }
-        consulta = await redactor.reformular(historial, pregunta) if historial else pregunta
-        return {"consulta": consulta or pregunta, "pregunta_completa": pregunta, "ya_repregunto": False}
+        consulta = await redactor.reformular(previo, pregunta) if previo else pregunta
+        return {
+            "historial": previo,
+            "consulta": consulta or pregunta,
+            "pregunta_completa": pregunta,
+            "ya_repregunto": False,
+        }
 
     async def buscar(estado: Estado) -> Estado:
         return {"articulos": await buscador.buscar(con_terminos_legales(estado["consulta"]), estado["filtro"])}
@@ -87,7 +93,7 @@ def armar_grafo(buscador: Buscador, redactor: Redactor):
         for _ in range(2 if articulos else 0):
             inicio = ""
             async for parte in redactor.redactar(
-                estado.get("historial", []), estado["pregunta_completa"], articulos, posibles
+                estado["historial"], estado["pregunta_completa"], articulos, posibles
             ):
                 if etiqueta is None:
                     inicio += parte
@@ -125,23 +131,28 @@ def armar_grafo(buscador: Buscador, redactor: Redactor):
             fuentes = articulos[:FUENTES_CERCANAS]
         emitir({"tipo": "fuentes", "citadas": bool(revisor.citados), "articulos": fuentes})
 
-        historial = [*estado.get("historial", []), ("persona", estado["pregunta"]), ("janus", texto)]
         return {
-            "etiqueta": etiqueta,
-            "historial": historial[-TURNOS_QUE_RECUERDA:],
-            "pregunta_pendiente": estado["pregunta"] if etiqueta is Etiqueta.FALTA_DATO else "",
+            "turno": Turno(
+                pregunta=estado["pregunta"],
+                filtro=estado["filtro"],
+                etiqueta=etiqueta,
+                respuesta=texto,
+                citadas=bool(revisor.citados),
+                articulos=tuple(fuentes),
+            )
         }
+
+    async def guardar(estado: Estado) -> None:
+        await conversaciones.agregar(estado["conversacion"], estado["turno"])
 
     grafo = StateGraph(Estado)
     grafo.add_node("preparar", preparar)
     grafo.add_node("buscar", buscar)
     grafo.add_node("redactar", redactar)
+    grafo.add_node("guardar", guardar)
     grafo.add_edge(START, "preparar")
     grafo.add_edge("preparar", "buscar")
     grafo.add_edge("buscar", "redactar")
-    grafo.add_edge("redactar", END)
-    # atajo: las conversaciones viven en memoria y se pierden al reiniciar. Pasar a una base
-    # cuando llegue la página web (historia #9).
-    tipos = [(t.__module__, t.__name__) for t in (Articulo, Etiqueta, Filtro)]
-    memoria = InMemorySaver(serde=JsonPlusSerializer(allowed_msgpack_modules=tipos))
-    return grafo.compile(checkpointer=memoria)
+    grafo.add_edge("redactar", "guardar")
+    grafo.add_edge("guardar", END)
+    return grafo.compile()

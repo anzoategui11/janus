@@ -1,0 +1,74 @@
+html { scroll-behavior: smooth; }
+
+.portada { background: linear-gradient(var(--cielo), var(--cielo-bajo)); }
+
+.presentacion, main, footer dl {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: max(5vw, 16px);
+}
+
+.presentacion { padding-block: clamp(28px, 5vw, 64px) 8px; }
+
+.marca { margin: 0; font-size: 22px; font-weight: 800; }
+
+h1 {
+  margin: 12px 0;
+  max-width: 17ch;
+  font-size: clamp(34px, 5vw, 52px);
+  font-weight: 800;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.presentacion .bajada { margin: 0; max-width: 64ch; font-size: 19px; }
+
+.abrir {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: #17203a;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.abrir:hover { background: #c42f22; }
+
+.cuadra { display: block; width: 100%; max-width: 1240px; margin-inline: auto; }
+.cuadra text { font-family: inherit; font-weight: 800; font-size: 40px; text-anchor: middle; fill: #17203a; }
+.cuadra a:hover .cartel, .cuadra a:focus-visible .cartel { fill: var(--amarillo); }
+.cuadra a { outline: none; }
+.cuadra a:focus-visible .cartel { stroke: #17203a; stroke-width: 6; }
+.vereda { height: 20px; background: var(--vereda); }
+
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 40px 32px;
+  padding-block: clamp(32px, 5vw, 64px);
+}
+
+section { scroll-margin-top: 24px; }
+section h2 { margin: 0 0 8px; padding-bottom: 8px; border-bottom: 6px solid var(--color); font-size: 26px; line-height: 1.1; }
+#legal { --color: var(--rojo); }
+#ventas { --color: var(--amarillo); }
+#direccion { --color: var(--turquesa); }
+#contabilidad { --color: var(--azul); }
+
+ul { margin: 0; padding: 0; list-style: none; }
+li { padding-block: 14px; border-bottom: 1px solid var(--linea); }
+li:last-child { border: 0; }
+h3 { margin: 0; font-size: 18px; }
+li p { margin: 2px 0 0; color: var(--suave); }
+
+footer { background: var(--vereda); color: #eef2fb; }
+footer dl { display: flex; flex-wrap: wrap; gap: 12px 48px; margin-block: 0; padding-block: 24px; }
+footer dl div { display: flex; align-items: center; gap: 10px; }
+footer dl div::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #93a0c0; }
+footer [data-estado="bien"]::before { background: #4fd08a; }
+footer [data-estado="mal"]::before { background: #ff7a6b; }
+dt { font-weight: 700; }
+dd { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

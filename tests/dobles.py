@@ -1,10 +1,11 @@
 """Versiones falsas de los puertos: las pruebas corren sin NVIDIA."""
 
 import hashlib
+from datetime import UTC, datetime
 
 import numpy as np
 
-from janus.consultas_legales.dominio import Articulo
+from janus.consultas_legales.dominio import Articulo, Conversacion
 
 
 def articulo(numero: str, texto: str = "Título. Texto.", **otros) -> Articulo:
@@ -19,6 +20,20 @@ class BuscadorFalso:
     async def buscar(self, consulta, filtro):
         self.consultas.append((consulta, filtro))
         return self.articulos
+
+
+class ConversacionesFalsas:
+    def __init__(self):
+        self.guardadas = {}
+
+    async def turnos(self, conversacion):
+        return list(self.guardadas.get(conversacion, []))
+
+    async def agregar(self, conversacion, turno):
+        self.guardadas.setdefault(conversacion, []).append(turno)
+
+    async def listar(self):
+        return [Conversacion(c, t[0].pregunta, datetime.now(UTC)) for c, t in self.guardadas.items()]
 
 
 class RedactorFalso:

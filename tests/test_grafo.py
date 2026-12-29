@@ -1,9 +1,15 @@
 import asyncio
 
-from dobles import BuscadorFalso, RedactorFalso, articulo
+import pytest
+from dobles import BuscadorFalso, ConversacionesFalsas, RedactorFalso, articulo
 
 from janus.consultas_legales.dominio import Etiqueta, Filtro
-from janus.consultas_legales.grafo import SIN_DATOS_SUFICIENTES, armar_grafo
+from janus.consultas_legales.grafo import SIN_DATOS_SUFICIENTES
+from janus.consultas_legales.grafo import armar_grafo as armar
+
+
+def armar_grafo(buscador, redactor, conversaciones=None):
+    return armar(buscador, redactor, conversaciones or ConversacionesFalsas())
 
 
 def turno(grafo, pregunta, filtro=Filtro()):
@@ -11,7 +17,7 @@ def turno(grafo, pregunta, filtro=Filtro()):
         return [
             e
             async for e in grafo.astream(
-                {"pregunta": pregunta, "filtro": filtro}, {"configurable": {"thread_id": "1"}}, stream_mode="custom"
+                {"conversacion": "1", "pregunta": pregunta, "filtro": filtro}, stream_mode="custom"
             )
         ]
 
@@ -72,13 +78,13 @@ def test_si_insiste_en_preguntar_no_se_muestra_la_segunda_pregunta():
 
 
 def test_no_cubierta_usa_texto_fijo_y_nombra_el_filtro():
-    def armar():
+    def nuevo():
         return armar_grafo(BuscadorFalso(articulo("1")), RedactorFalso("NO_CUBIERTA\nPero supongo que sí."))
 
-    r = turno(armar(), "¿Qué dice la ordenanza?")
+    r = turno(nuevo(), "¿Qué dice la ordenanza?")
     assert r["etiqueta"] is Etiqueta.NO_CUBIERTA
     assert "supongo" not in r["texto"] and "Código" in r["texto"]
-    assert "filtro activo (libro 3)" in turno(armar(), "¿Y?", Filtro(libro="3"))["texto"]
+    assert "filtro activo (libro 3)" in turno(nuevo(), "¿Y?", Filtro(libro="3"))["texto"]
 
 
 def test_filtro_sin_resultados_no_llama_al_modelo():
@@ -86,3 +92,23 @@ def test_filtro_sin_resultados_no_llama_al_modelo():
     r = turno(armar_grafo(BuscadorFalso(), redactor), "¿Plazo?", Filtro(articulo="99999"))
     assert redactor.pedidos == []
     assert "filtro activo (artículo 99999)" in r["texto"]
+
+
+def test_guarda_el_turno_y_otro_grafo_retoma_la_repregunta():
+    guardadas = ConversacionesFalsas()
+    turno(armar_grafo(BuscadorFalso(), RedactorFalso(), guardadas), "¿Plazo?", Filtro(libro="3"))
+    guardado = guardadas.guardadas["1"][0]
+    assert (guardado.pregunta, guardado.filtro.libro, guardado.etiqueta) == ("¿Plazo?", "3", Etiqueta.NO_CUBIERTA)
+
+    turno(armar_grafo(BuscadorFalso(articulo("1")), RedactorFalso("FALTA_DATO\n¿Vivienda?"), guardadas), "¿Y si no?")
+    buscador = BuscadorFalso(articulo("1"))
+    turno(armar_grafo(buscador, RedactorFalso("RESPUESTA\nSí [art. 1]."), guardadas), "Sí")
+    assert buscador.consultas[0][0] == "¿Y si no? Sí"
+    assert guardadas.guardadas["1"][-1].citadas
+
+
+def test_un_turno_que_falla_no_se_guarda():
+    guardadas = ConversacionesFalsas()
+    with pytest.raises(IndexError):  # El redactor no tiene qué responder.
+        turno(armar_grafo(BuscadorFalso(articulo("1")), RedactorFalso(), guardadas), "¿Plazo?")
+    assert guardadas.guardadas == {}

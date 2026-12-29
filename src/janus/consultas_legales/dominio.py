@@ -2,7 +2,9 @@
 
 import re
 import unicodedata
+from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import StrEnum
 
 
@@ -71,6 +73,38 @@ class Etiqueta(StrEnum):
 def etiquetas_posibles(ya_repregunto: bool) -> tuple[Etiqueta, ...]:
     """Después de una repregunta no se puede volver a preguntar."""
     return tuple(e for e in Etiqueta if not (ya_repregunto and e is Etiqueta.FALTA_DATO))
+
+
+@dataclass(frozen=True)
+class Turno:
+    """Una pregunta con su respuesta. Los artículos se guardan con el texto que tenían ese día."""
+
+    pregunta: str
+    filtro: Filtro
+    etiqueta: Etiqueta
+    respuesta: str
+    citadas: bool  # False si los artículos son solo los más cercanos
+    articulos: tuple[Articulo, ...]
+
+
+@dataclass(frozen=True)
+class Conversacion:
+    id: str
+    titulo: str  # la primera pregunta
+    fecha: datetime  # la del último turno
+
+
+_TURNOS_QUE_RECUERDA = 3
+
+
+def historial(turnos: Sequence[Turno]) -> list[tuple[str, str]]:
+    """Lo último que se dijo, para que el modelo entienda una pregunta de seguimiento."""
+    return [m for t in turnos[-_TURNOS_QUE_RECUERDA:] for m in (("persona", t.pregunta), ("janus", t.respuesta))]
+
+
+def pregunta_pendiente(turnos: Sequence[Turno]) -> str:
+    """La pregunta original, si el último turno terminó en una repregunta."""
+    return turnos[-1].pregunta if turnos and turnos[-1].etiqueta is Etiqueta.FALTA_DATO else ""
 
 
 _ETIQUETA = re.compile(r"\W*(RESPUESTA|FALTA[_ ]DATO|LEY[_ ]ABIERTA|NO[_ ]CUBIERTA)\b[\s*#:.\]\-]*")
