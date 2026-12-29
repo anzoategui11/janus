@@ -1,10 +1,12 @@
 import pytest
+from dobles import articulo
 
 from janus.consultas_legales.dominio import (
     Etiqueta,
     RevisorDeCitas,
     con_terminos_legales,
     etiquetas_posibles,
+    intercalar,
     separar_etiqueta,
 )
 
@@ -47,3 +49,9 @@ def test_despues_de_repreguntar_no_se_puede_volver_a_preguntar():
 def test_suma_terminos_legales_sin_tocar_lo_que_escribio_la_persona():
     assert con_terminos_legales("¿El dueño y el inquilino?") == "¿El dueño y el inquilino? (locatario, locador)"
     assert con_terminos_legales("vicios ocultos") == "vicios ocultos"
+
+
+def test_intercalar_une_dos_busquedas_sin_repetir():
+    a, b, c, d = (articulo(n) for n in "1234")
+    assert intercalar([[a, b], [c, a, d]]) == [a, c, b, d]
+    assert intercalar([[], [a]]) == [a]

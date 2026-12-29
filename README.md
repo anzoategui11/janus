@@ -6,8 +6,8 @@ Infraestructura de IA para los procesos internos de InmoPlus. Tiene una página 
 
 Un abogado pregunta en lenguaje natural y Janus responde con artículos del Código Civil y Comercial vigente, citados y con su texto. Cada consulta sigue siempre los mismos pasos:
 
-1. **Preparar.** Si es una pregunta de seguimiento, una llamada corta al modelo la reescribe para que se entienda sola. Si responde a una repregunta, el código la une a la pregunta original.
-2. **Buscar.** El motor de embeddings convierte la pregunta en vectores. Qdrant combina la búsqueda por significado con la de palabras exactas y devuelve 12 artículos. Antes, el código suma términos legales a las palabras comunes ("inquilino" suma "locatario").
+1. **Preparar.** Si hay preguntas anteriores, prepara dos búsquedas: la pregunta sola, por si cambió de tema, y unida a las anteriores, por si lo sigue. Si responde a una repregunta, el código la une a la pregunta original.
+2. **Buscar.** El motor de embeddings convierte la pregunta en vectores. Qdrant combina la búsqueda por significado con la de palabras exactas y devuelve 12 artículos por búsqueda, que se unen sin repetir. Antes, el código suma términos legales a las palabras comunes ("inquilino" suma "locatario").
 3. **Redactar.** El modelo elige una etiqueta y escribe la respuesta, que se muestra a medida que llega.
 4. **Guardar.** El turno queda en PostgreSQL con la pregunta, el filtro, la etiqueta, la respuesta y los artículos, con su texto de ese día. Si algo falla, no se guarda.
 

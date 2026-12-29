@@ -60,12 +60,14 @@ def test_repregunta_une_el_dato_y_vuelve_a_elegir_sin_preguntar_de_nuevo():
     assert turno(grafo, "Vivienda")["etiqueta"] is Etiqueta.LEY_ABIERTA
     assert buscador.consultas[1][0] == "¿Pueden desalojar? Vivienda (desalojo)"
     assert Etiqueta.FALTA_DATO not in redactor.pedidos[1][1]
-    assert redactor.reformuladas == []  # Sin llamada extra al modelo.
 
-    # En la pregunta siguiente vuelve a estar disponible, y se reformula por ser de seguimiento.
+    # En la pregunta siguiente vuelve a estar disponible, y se busca sola y unida a las anteriores.
     assert turno(grafo, "¿Y el depósito?")["etiqueta"] is Etiqueta.FALTA_DATO
     assert Etiqueta.FALTA_DATO in redactor.pedidos[2][1]
-    assert buscador.consultas[2][0] == "reformulada: ¿Y el depósito? (depósito en garantía)"
+    assert [c for c, _ in buscador.consultas[2:]] == [
+        "¿Y el depósito? (depósito en garantía)",
+        "¿Pueden desalojar? Vivienda ¿Y el depósito? (depósito en garantía, desalojo)",
+    ]
 
 
 def test_si_insiste_en_preguntar_no_se_muestra_la_segunda_pregunta():
@@ -112,3 +114,11 @@ def test_un_turno_que_falla_no_se_guarda():
     with pytest.raises(IndexError):  # El redactor no tiene qué responder.
         turno(armar_grafo(BuscadorFalso(articulo("1")), RedactorFalso(), guardadas), "¿Plazo?")
     assert guardadas.guardadas == {}
+
+
+def test_el_historial_conserva_la_etiqueta_para_que_el_modelo_la_repita():
+    redactor = RedactorFalso("RESPUESTA\nSí [art. 1].", "RESPUESTA\nNo [art. 1].")
+    grafo = armar_grafo(BuscadorFalso(articulo("1")), redactor)
+    turno(grafo, "¿Puede?")
+    turno(grafo, "¿Y si no?")
+    assert redactor.historiales == [[], [("persona", "¿Puede?"), ("janus", "RESPUESTA\nSí [art. 1].")]]

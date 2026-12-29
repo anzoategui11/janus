@@ -31,10 +31,6 @@ class Conversaciones(Protocol):
 
 
 class Redactor(Protocol):
-    async def reformular(self, historial: Sequence[tuple[str, str]], pregunta: str) -> str:
-        """Convierte una pregunta de seguimiento en una que se entiende sola."""
-        ...
-
     def redactar(
         self,
         historial: Sequence[tuple[str, str]],

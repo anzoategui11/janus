@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
+from itertools import zip_longest
 
 
 def clave(texto: str) -> str:
@@ -24,6 +25,7 @@ _TERMINOS_LEGALES = {
     r"expensas": "cargas y contribuciones",
     r"garante": "fiador fianza",
     r"desaloj|echar": "desalojo",
+    r"interes(es)?\b": "tasa de intereses",
 }
 
 
@@ -98,8 +100,26 @@ _TURNOS_QUE_RECUERDA = 3
 
 
 def historial(turnos: Sequence[Turno]) -> list[tuple[str, str]]:
-    """Lo último que se dijo, para que el modelo entienda una pregunta de seguimiento."""
-    return [m for t in turnos[-_TURNOS_QUE_RECUERDA:] for m in (("persona", t.pregunta), ("janus", t.respuesta))]
+    """Lo último que se dijo, para que el modelo entienda una pregunta de seguimiento.
+
+    Cada respuesta lleva su etiqueta: si falta, el modelo copia ese formato y tampoco la pone en la nueva.
+    """
+    return [
+        mensaje
+        for t in turnos[-_TURNOS_QUE_RECUERDA:]
+        for mensaje in (("persona", t.pregunta), ("janus", f"{t.etiqueta}\n{t.respuesta}"))
+    ]
+
+
+def consultas_de_busqueda(turnos: Sequence[Turno], pregunta: str) -> list[str]:
+    """Qué buscar. Una pregunta puede seguir el tema o cambiarlo, así que se busca de las dos formas."""
+    anteriores = " ".join(t.pregunta for t in turnos[-_TURNOS_QUE_RECUERDA:])
+    return [pregunta, f"{anteriores} {pregunta}"] if anteriores else [pregunta]
+
+
+def intercalar(listas: Sequence[Sequence[Articulo]]) -> list[Articulo]:
+    """Une varias búsquedas sin repetir: primero la mejor de cada una, después las segundas, y así."""
+    return list(dict.fromkeys(a for puesto in zip_longest(*listas) for a in puesto if a))
 
 
 def pregunta_pendiente(turnos: Sequence[Turno]) -> str:

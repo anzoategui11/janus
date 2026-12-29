@@ -1,5 +1,6 @@
 """Recorrido fijo de una consulta: preparar, buscar, redactar y guardar."""
 
+import asyncio
 from typing import TypedDict
 
 from langgraph.config import get_stream_writer
@@ -12,8 +13,10 @@ from .dominio import (
     RevisorDeCitas,
     Turno,
     con_terminos_legales,
+    consultas_de_busqueda,
     etiquetas_posibles,
     historial,
+    intercalar,
     pregunta_pendiente,
     separar_etiqueta,
 )
@@ -34,7 +37,7 @@ class Estado(TypedDict, total=False):
     # Lo completa cada paso
     historial: list[tuple[str, str]]
     pregunta_completa: str
-    consulta: str
+    consultas: list[str]
     ya_repregunto: bool
     articulos: list[Articulo]
     turno: Turno
@@ -53,23 +56,25 @@ def armar_grafo(buscador: Buscador, redactor: Redactor, conversaciones: Conversa
         previo = historial(turnos)
         pendiente = pregunta_pendiente(turnos)
         if pendiente:
-            # Es la respuesta a una repregunta: se une sin gastar una llamada al modelo.
+            # Es la respuesta a una repregunta: sola no dice nada, así que se une a la pregunta original.
             return {
                 "historial": previo,
-                "consulta": f"{pendiente} {pregunta}",
+                "consultas": [f"{pendiente} {pregunta}"],
                 "pregunta_completa": f"{pendiente}\nDato que agregó la persona: {pregunta}",
                 "ya_repregunto": True,
             }
-        consulta = await redactor.reformular(previo, pregunta) if previo else pregunta
         return {
             "historial": previo,
-            "consulta": consulta or pregunta,
+            "consultas": consultas_de_busqueda(turnos, pregunta),
             "pregunta_completa": pregunta,
             "ya_repregunto": False,
         }
 
     async def buscar(estado: Estado) -> Estado:
-        return {"articulos": await buscador.buscar(con_terminos_legales(estado["consulta"]), estado["filtro"])}
+        encontrados = await asyncio.gather(
+            *(buscador.buscar(con_terminos_legales(c), estado["filtro"]) for c in estado["consultas"])
+        )
+        return {"articulos": intercalar(encontrados)}
 
     async def redactar(estado: Estado) -> Estado:
         emitir = get_stream_writer()

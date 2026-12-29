@@ -37,19 +37,10 @@ _SIN_REPREGUNTA = """
 Ya hiciste una pregunta y esta es la respuesta: no hagas otra. Si todavía falta un dato, usá RESPUESTA solo si los \
 artículos permiten responder con un supuesto, y decí cuál es."""
 
-_REFORMULAR = """\
-Reescribí la última pregunta para que se entienda sin leer la conversación, con los términos legales que usaría el \
-Código Civil y Comercial argentino. Si ya se entiende sola, repetila. Devolvé solo la pregunta."""
-
 
 class RedactorConModelo:
     def __init__(self, modelo: BaseChatModel):
         self._modelo = modelo
-
-    async def reformular(self, historial: Sequence[tuple[str, str]], pregunta: str) -> str:
-        mensajes = [SystemMessage(_REFORMULAR), *_mensajes(historial), HumanMessage(f"Última pregunta: {pregunta}")]
-        respuesta = await self._modelo.ainvoke(mensajes, max_tokens=120)
-        return respuesta.text.strip()
 
     async def redactar(
         self,
