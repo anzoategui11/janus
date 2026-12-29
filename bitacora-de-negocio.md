@@ -4,6 +4,49 @@ Decisiones de InmoPlus sobre qué tiene que hacer Janus: qué opciones se le pre
 
 La más reciente va arriba. Si una decisión cambia, se agrega una entrada nueva que nombra a la anterior, y la anterior no se borra.
 
+## 29/12/2026 · Alertas de políticas: primero las ve solo el asesor
+
+**Historia:** #2, Internal policies.
+
+**Pregunta:** ¿quién ve una alerta y desde cuándo?
+
+| Quién | Cuándo la ve |
+|---|---|
+| Asesor | Desde que se genera |
+| Subdirector y director | Si sigue abierta después de dos días hábiles |
+| Socios | Nunca |
+
+**Motivo:** darle un voto de confianza al asesor.
+
+**Qué implica:** el asesor tiene dos días hábiles para resolverla antes de que la vean sus superiores. Se había propuesto que a los dos días hábiles la vieran los socios, e InmoPlus lo descartó.
+
+## 29/12/2026 · Alertas de políticas: avisar recién en la segunda revisión
+
+**Historia:** #2, Internal policies.
+
+**Pregunta:** ¿cuánto tiempo tiene el asesor para corregir una oferta antes de que se genere la alerta?
+
+**Decisión:** hasta la revisión siguiente. Janus genera la alerta solo si la oferta sigue sin cumplir la política en esa segunda revisión.
+
+**Motivo:** dos horas no es demasiado si hay que enmendar una oferta.
+
+**Qué implica:** la alerta llega dentro de unas dos horas hábiles desde el envío. Si el asesor corrige la oferta antes, no hay alerta.
+
+## 29/12/2026 · Alertas de políticas: revisar las ofertas una vez por hora
+
+**Historia:** #2, Internal policies.
+
+**Pregunta:** ¿cada cuánto revisa Janus las ofertas enviadas?
+
+| Opción | Resultado |
+|---|---|
+| A. Cada pocos minutos | Descartada |
+| B. Una vez por hora, solo en horario laboral | **Elegida por InmoPlus** |
+
+**Motivo:** evitar una alerta apresurada cuando el asesor cometió un error chico y está por corregirlo.
+
+**Qué implica:** Janus revisa de lunes a viernes de 9 a 18, hora de Argentina, según el horario del Reglamento interno. Una oferta enviada fuera de ese horario se revisa cuando vuelve a empezar.
+
 ## 28/12/2026 · Presupuestos: mostrar operaciones similares, no predecir
 
 **Historia:** #3, Budgeting. El ejecutivo de cuentas pide ayuda para presupuestar a partir de operaciones pasadas similares.
