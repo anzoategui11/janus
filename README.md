@@ -1,6 +1,6 @@
 # Janus
 
-Infraestructura de IA para los procesos internos de InmoPlus. Tiene una página web con el chatbot de consultas legales (historia #1) y un programa principal, donde se van a sumar las demás historias. Por ahora, ese programa solo importa las políticas de InmoPlus.
+Infraestructura de IA para los procesos internos de InmoPlus. Tiene una página web con el chatbot de consultas legales (historia #1) y un programa principal, donde se van a sumar las demás historias. Por ahora, ese programa solo importa las políticas y los comentarios sobre clientes de InmoPlus.
 
 ## Consultas legales
 
@@ -36,6 +36,18 @@ uv run janus-importar-politicas
 
 Hace falta `DRIVE_CLAVE` en `.env`: la ruta de la clave .json de la cuenta de servicio. Conviene guardarla fuera del repositorio y de carpetas que se sincronicen con la nube.
 
+## Importar interacciones
+
+Los comentarios que los vendedores dejan en las cotizaciones de Odoo son la materia prima del Profiler (historia #5). Janus guarda una copia con el cliente, la cotización, la fecha y el autor.
+
+```powershell
+uv run janus-importar-interacciones
+```
+
+Cada corrida reemplaza la copia completa, sin guardar versiones. Si algo falla, queda la anterior.
+
+Hace falta `ODOO_CLAVE` en `.env`: la clave de API del usuario `janus` de Odoo. Es de solo lectura y dura 90 días como máximo. Se renueva con `odoo/seed/seed_janus.py`, en la carpeta de InmoPlus.
+
 ## Contenedores
 
 ```mermaid
@@ -47,12 +59,13 @@ flowchart LR
     subgraph docker["Docker, en esta computadora"]
         web["web :8080<br/>entrega la página y reenvía"] --> api
         web --> principal["principal :8000<br/>otras historias"]
-        principal ~~~ basep[("postgres-principal :5434<br/>políticas")]
+        principal ~~~ basep[("postgres-principal :5434<br/>políticas e interacciones")]
         api["api :8100<br/>pasos de la consulta"] --> embeddings["embeddings :8200<br/>textos a vectores"]
         api --> postgres[("postgres :5433<br/>conversaciones")]
         api --> qdrant[("qdrant :6333<br/>artículos y vectores")]
     end
     drive["Google Drive"] --> importar["janus-importar-politicas (a mano)"] --> basep
+    odoo["Odoo"] --> interacciones["janus-importar-interacciones (a mano)"] --> basep
     api --> nvidia["NVIDIA: redacta"]
     api -.-> langsmith["LangSmith: trazas"]
 ```
@@ -83,12 +96,14 @@ En la terminal, `/filtro` limita la búsqueda a un artículo, capítulo o libro.
 
 La página está en `web/`, sin framework ni compilación. `nginx.conf` la entrega y reenvía `/api/legal/` al chatbot y `/api/principal/` al programa principal, así el navegador habla con una sola dirección. `src/janus/principal` es ese programa: cada historia nueva va en su propia carpeta ahí adentro.
 
-`src/janus/fuentes` entra a Google Drive y convierte archivos en texto, sin saber para qué se usan. Cada historia declara en sus `puertos.py` qué necesita y tiene su propio adaptador. La primera es `src/janus/principal/politicas`:
+`src/janus/fuentes` entra a Google Drive y a Odoo y devuelve texto y registros, sin saber para qué se usan. Cada historia declara en sus `puertos.py` qué necesita y tiene su propio adaptador. La primera es `src/janus/principal/politicas`:
 
 - `dominio.py`: el documento y la comparación entre lo leído y lo guardado.
 - `puertos.py`: `FuenteDePoliticas`, que solo lee, y `RepositorioDeDocumentos`, la copia de Janus.
 - `servicio.py`: el caso de uso, `importar`. No conoce Drive ni PostgreSQL.
 - `adaptadores/`, `arranque.py` e `importar.py`: Drive y PostgreSQL, la conexión entre las partes y el comando.
+
+`src/janus/principal/perfiles` repite esa forma con las interacciones de Odoo.
 
 `src/janus/embeddings` es el motor de embeddings: no sabe de leyes, así lo puede usar otra historia. El chatbot está en `src/janus/consultas_legales`:
 

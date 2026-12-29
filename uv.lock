@@ -904,7 +904,7 @@ dev = [
 embeddings = [
     { name = "fastembed" },
 ]
-politicas = [
+principal = [
     { name = "asyncpg" },
     { name = "google-auth" },
     { name = "pypdf" },
@@ -932,7 +932,7 @@ consultas = [
 ]
 dev = [{ name = "pytest", specifier = ">=9" }]
 embeddings = [{ name = "fastembed", specifier = ">=0.10" }]
-politicas = [
+principal = [
     { name = "asyncpg", specifier = ">=0.31" },
     { name = "google-auth", specifier = ">=2.40" },
     { name = "pypdf", specifier = ">=6" },

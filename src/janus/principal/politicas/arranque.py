@@ -5,6 +5,7 @@ import os
 from dotenv import load_dotenv
 
 from janus.fuentes.drive import Drive
+from janus.principal.base import url_de_la_base
 
 from .adaptadores.drive import PoliticasEnDrive
 from .adaptadores.postgres import DocumentosEnPostgres
@@ -22,6 +23,4 @@ def fuente() -> PoliticasEnDrive:
 
 
 def documentos() -> DocumentosEnPostgres:
-    return DocumentosEnPostgres(
-        os.environ.get("PRINCIPAL_POSTGRES_URL", "postgresql://janus:janus@127.0.0.1:5434/principal")
-    )
+    return DocumentosEnPostgres(url_de_la_base())
