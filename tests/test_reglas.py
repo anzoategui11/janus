@@ -1,12 +1,14 @@
 """Reglas contra ofertas, sin LLM, Odoo ni base."""
 
+import asyncio
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from types import SimpleNamespace
 
 import pytest
 
-from janus.principal.politicas.adaptadores.nvidia import RespuestaIlegible, interpretar
+from janus.principal.politicas.adaptadores.nvidia import InterpreteConModelo, RespuestaIlegible, interpretar
 from janus.principal.politicas.calendario import ARGENTINA, proxima_revision, sumar_dias_habiles
 from janus.principal.politicas.reglas import FaltaDato, Oferta, Operacion, Regla, ReglaInvalida, sumar_meses
 
@@ -109,6 +111,17 @@ def test_del_modelo_solo_pasan_reglas_validas_con_citas_reales():
 def test_una_respuesta_ilegible_es_un_error(respuesta):
     with pytest.raises(RespuestaIlegible):
         interpretar(respuesta, TEXTO)
+
+
+def test_reintenta_una_vez_si_no_se_entiende():
+    class Modelo:
+        respuestas = ["{", '{"automatizables": [], "no_automatizables": []}']
+
+        async def ainvoke(self, _):
+            return SimpleNamespace(text=self.respuestas.pop(0))
+
+    documento = SimpleNamespace(titulo="Honorarios", texto=TEXTO)
+    assert asyncio.run(InterpreteConModelo(Modelo()).leer(documento)) == ([], [])
 
 
 def test_sumar_meses_respeta_el_fin_de_mes():

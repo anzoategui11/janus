@@ -58,10 +58,11 @@ class InterpreteConModelo:
         self._modelo = modelo
 
     async def leer(self, documento: DocumentoDePolitica) -> tuple[list[Regla], list[NoAutomatizable]]:
-        respuesta = await self._modelo.ainvoke(
-            [SystemMessage(_INSTRUCCIONES), HumanMessage(f"Documento: {documento.titulo}\n\n{documento.texto}")]
-        )
-        return interpretar(respuesta.text, documento.texto)
+        mensajes = [SystemMessage(_INSTRUCCIONES), HumanMessage(f"Documento: {documento.titulo}\n\n{documento.texto}")]
+        try:
+            return interpretar((await self._modelo.ainvoke(mensajes)).text, documento.texto)
+        except RespuestaIlegible:  # a veces se equivoca en una llave: el segundo intento suele salir bien
+            return interpretar((await self._modelo.ainvoke(mensajes)).text, documento.texto)
 
 
 def interpretar(respuesta: str, texto: str) -> tuple[list[Regla], list[NoAutomatizable]]:

@@ -93,6 +93,8 @@ def test_los_agregados_vuelven_iguales():
                 assert await u.politicas.obtener("h") == politica
                 assert await u.politicas.obtener("no está") is None
                 assert await u.ofertas.todas() == [revisada]
+                [leida] = await u.ofertas.todas()
+                assert list(leida.alertas[0].valores) == list(revisada.alertas[0].valores)  # en el mismo orden
                 assert await u.ultima_revision() == LUNES
 
     con_base(prueba)

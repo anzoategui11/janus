@@ -64,9 +64,10 @@ class DocumentosEnPostgres:
                     )
 
 
+# json y no jsonb, que cambia el orden de los valores de una alerta.
 _TABLAS_DE_CONTROL = """
-CREATE TABLE IF NOT EXISTS politicas (documento text PRIMARY KEY, datos jsonb NOT NULL);
-CREATE TABLE IF NOT EXISTS ofertas_revisadas (oferta bigint PRIMARY KEY, datos jsonb NOT NULL);
+CREATE TABLE IF NOT EXISTS politicas (documento text PRIMARY KEY, datos json NOT NULL);
+CREATE TABLE IF NOT EXISTS ofertas_revisadas (oferta bigint PRIMARY KEY, datos json NOT NULL);
 CREATE TABLE IF NOT EXISTS ultima_revision (unica boolean PRIMARY KEY DEFAULT true CHECK (unica), momento timestamptz NOT NULL);
 """
 
