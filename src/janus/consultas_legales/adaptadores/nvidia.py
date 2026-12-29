@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator, Sequence
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage, SystemMessage
 
 from ..dominio import Articulo, Etiqueta
 
@@ -56,13 +56,21 @@ class RedactorConModelo:
         contexto = "\n\n".join(f"[art. {a.numero}] ({'; '.join(a.ubicacion)})\n{a.texto}" for a in articulos)
         mensajes = [
             SystemMessage(instrucciones),
-            *_mensajes(historial),
-            HumanMessage(f"Artículos encontrados:\n\n{contexto}\n\nConsulta: {pregunta}"),
+            HumanMessage(f"Artículos encontrados:\n\n{contexto}\n\nConsulta: {_con_historial(pregunta, historial)}"),
         ]
         async for parte in self._modelo.astream(mensajes):
             if parte.text:
                 yield parte.text
 
 
-def _mensajes(historial: Sequence[tuple[str, str]]) -> list[BaseMessage]:
-    return [HumanMessage(texto) if rol == "persona" else AIMessage(texto) for rol, texto in historial]
+def _con_historial(pregunta: str, historial: Sequence[tuple[str, str]]) -> str:
+    """Pone la conversación como una aclaración de la consulta y no como mensajes.
+
+    Como mensajes, el modelo copiaba el formato de las respuestas viejas, sin etiqueta, y si la persona cambiaba de
+    tema contestaba NO_CUBIERTA aunque tuviera el artículo.
+    """
+    if not historial:
+        return pregunta
+    conversacion = "\n".join(f"{'Persona' if rol == 'persona' else 'Janus'}: {texto}" for rol, texto in historial)
+    aclaracion = "Lo anterior de la conversación, solo por si la consulta se refiere a eso:"
+    return f"{pregunta}\n\n({aclaracion}\n{conversacion})"

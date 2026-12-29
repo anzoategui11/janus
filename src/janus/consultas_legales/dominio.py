@@ -100,14 +100,11 @@ _TURNOS_QUE_RECUERDA = 3
 
 
 def historial(turnos: Sequence[Turno]) -> list[tuple[str, str]]:
-    """Lo último que se dijo, para que el modelo entienda una pregunta de seguimiento.
-
-    Cada respuesta lleva su etiqueta: si falta, el modelo copia ese formato y tampoco la pone en la nueva.
-    """
+    """Lo último que se dijo, para que el modelo entienda una pregunta de seguimiento."""
     return [
         mensaje
         for t in turnos[-_TURNOS_QUE_RECUERDA:]
-        for mensaje in (("persona", t.pregunta), ("janus", f"{t.etiqueta}\n{t.respuesta}"))
+        for mensaje in (("persona", t.pregunta), ("janus", t.respuesta))
     ]
 
 

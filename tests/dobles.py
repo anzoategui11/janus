@@ -40,11 +40,10 @@ class RedactorFalso:
     """Devuelve las respuestas en orden, de a tres letras, como llegan de un modelo."""
 
     def __init__(self, *respuestas: str):
-        self.respuestas, self.pedidos, self.historiales = list(respuestas), [], []
+        self.respuestas, self.pedidos = list(respuestas), []
 
     async def redactar(self, historial, pregunta, articulos, etiquetas):
         self.pedidos.append((pregunta, etiquetas))
-        self.historiales.append(historial)
         respuesta = self.respuestas.pop(0)
         for i in range(0, len(respuesta), 3):
             yield respuesta[i : i + 3]

@@ -114,11 +114,3 @@ def test_un_turno_que_falla_no_se_guarda():
     with pytest.raises(IndexError):  # El redactor no tiene qué responder.
         turno(armar_grafo(BuscadorFalso(articulo("1")), RedactorFalso(), guardadas), "¿Plazo?")
     assert guardadas.guardadas == {}
-
-
-def test_el_historial_conserva_la_etiqueta_para_que_el_modelo_la_repita():
-    redactor = RedactorFalso("RESPUESTA\nSí [art. 1].", "RESPUESTA\nNo [art. 1].")
-    grafo = armar_grafo(BuscadorFalso(articulo("1")), redactor)
-    turno(grafo, "¿Puede?")
-    turno(grafo, "¿Y si no?")
-    assert redactor.historiales == [[], [("persona", "¿Puede?"), ("janus", "RESPUESTA\nSí [art. 1].")]]
