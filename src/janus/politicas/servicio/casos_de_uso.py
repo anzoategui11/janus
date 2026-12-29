@@ -4,11 +4,11 @@ import asyncio
 import logging
 from datetime import datetime
 
+from ..dominio.mensajes import DocumentoCambiado, DocumentoRetirado, NotasPendientes, RevisarOferta
+from ..dominio.politica import Cambio, DocumentoDePolitica, comparar
+from ..dominio.reglas import Estado
+from ..puertos import FuenteDePoliticas, RepositorioDeDocumentos, Ventas
 from .bus import Bus
-from .dominio import Cambio, DocumentoDePolitica, comparar
-from .mensajes import DocumentoCambiado, DocumentoRetirado, NotasPendientes, RevisarOferta
-from .puertos import FuenteDePoliticas, RepositorioDeDocumentos, Ventas
-from .reglas import Estado
 
 log = logging.getLogger(__name__)
 

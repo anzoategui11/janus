@@ -8,10 +8,9 @@ from typing import Self
 import asyncpg
 from pydantic import TypeAdapter
 
-from ..dominio import Cambio, DocumentoDePolitica, Tipo
-from ..mensajes import Evento
-from ..ofertas import OfertaRevisada
-from ..politica import Politica
+from ..dominio.mensajes import Evento
+from ..dominio.ofertas import OfertaRevisada
+from ..dominio.politica import Cambio, DocumentoDePolitica, Politica, Tipo
 
 _TABLA = """
 CREATE TABLE IF NOT EXISTS documentos_de_politicas (

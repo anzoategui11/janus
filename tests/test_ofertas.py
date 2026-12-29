@@ -9,19 +9,24 @@ from decimal import Decimal
 import pytest
 from test_reglas import CUATRO, OFERTA, regla
 
-from janus.principal.politicas import manejadores as m
-from janus.principal.politicas.bus import Bus
-from janus.principal.politicas.calendario import ARGENTINA
-from janus.principal.politicas.dominio import DocumentoDePolitica
-from janus.principal.politicas.mensajes import (
-    AprobarPropuesta, CerrarAlerta, DocumentoCambiado, DocumentoRetirado, NotasPendientes, RechazarPropuesta, RevisarOferta,
+from janus.politicas.dominio.calendario import ARGENTINA
+from janus.politicas.dominio.mensajes import (
+    AprobarPropuesta,
+    CerrarAlerta,
+    DocumentoCambiado,
+    DocumentoRetirado,
+    NotasPendientes,
+    RechazarPropuesta,
+    RevisarOferta,
 )
-from janus.principal.politicas.ofertas import AlertaCerrada, EstadoDeAlerta
-from janus.principal.politicas.personas import Persona, Rol, SinPermiso, equipo_de
-from janus.principal.politicas.politica import NoAutomatizable, PropuestaVencida
-from janus.principal.politicas.reglas import Estado
-from janus.principal.politicas.revisar import esperar_revision
-from janus.principal.politicas.servicio import interpretar, revisar_ofertas
+from janus.politicas.dominio.ofertas import AlertaCerrada, EstadoDeAlerta
+from janus.politicas.dominio.personas import Persona, Rol, SinPermiso, equipo_de
+from janus.politicas.dominio.politica import DocumentoDePolitica, NoAutomatizable, PropuestaVencida
+from janus.politicas.dominio.reglas import Estado
+from janus.politicas.revisar import esperar_revision
+from janus.politicas.servicio import manejadores as m
+from janus.politicas.servicio.bus import Bus
+from janus.politicas.servicio.casos_de_uso import interpretar, revisar_ofertas
 
 LUNES = datetime(2026, 12, 28, 10, tzinfo=ARGENTINA)
 HORA = timedelta(hours=1)

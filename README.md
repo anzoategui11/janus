@@ -33,7 +33,7 @@ La dirección escribe sus políticas como siempre, en documentos de Drive. Janus
 
 ### Qué puede ser una regla
 
-La lista es cerrada, y está en `reglas.py`. Lo que no entra queda como "no automatizable", con la cita y el motivo. "Dentro de lo razonable" no se convierte en un número.
+La lista es cerrada, y está en `politicas/dominio/reglas.py`. Lo que no entra queda como "no automatizable", con la cita y el motivo. "Dentro de lo razonable" no se convierte en un número.
 
 | Dato de la oferta | Ejemplo |
 |---|---|
@@ -155,21 +155,26 @@ En la terminal, `/filtro` limita la búsqueda a un artículo, capítulo o libro.
 
 ## Código
 
-La página está en `web/`, sin framework ni compilación. `nginx.conf` la entrega y reenvía `/api/legal/` al chatbot y `/api/principal/` al programa principal, así el navegador habla con una sola dirección. `src/janus/principal` es ese programa: cada historia nueva va en su propia carpeta ahí adentro.
+La página está en `web/`, sin framework ni compilación. `nginx.conf` la entrega y reenvía `/api/legal/` al chatbot y `/api/principal/` al programa principal, así el navegador habla con una sola dirección.
 
-`src/janus/fuentes` entra a Google Drive y a Odoo y devuelve texto y registros, sin saber para qué se usan. Cada historia declara en sus `puertos.py` qué necesita y tiene su propio adaptador. La primera es `src/janus/principal/politicas`:
+Cada historia tiene su carpeta en `src/janus` y no importa nada de las otras. En qué contenedor corre lo dice el `Dockerfile`, no la carpeta. `src/janus/principal` solo arranca el programa principal con sus historias, y `src/janus/base.py` dice dónde está la base de ese programa.
 
-- `dominio.py`: el documento y la comparación entre lo leído y lo guardado.
-- `reglas.py`: la lista cerrada de datos y comparaciones, y cómo una regla mira una oferta.
-- `politica.py` y `ofertas.py`: los dos agregados, que cuidan sus propias reglas. Uno es la política con su propuesta y lo vigente. El otro es la oferta con sus alertas.
-- `personas.py` y `calendario.py`: quién aprueba y quién conduce a quién, y el horario de Argentina.
-- `mensajes.py`, `bus.py` y `manejadores.py`: los comandos, los eventos y quién los atiende. Si falla un comando, se entera quien lo pidió. Si falla un evento, como publicar una nota, lo ya guardado queda y se reintenta.
+`src/janus/fuentes` entra a Google Drive y a Odoo y devuelve texto y registros, sin saber para qué se usan. Cada historia declara en sus `puertos.py` qué necesita y tiene su propio adaptador. La más completa es `src/janus/politicas`:
+
+- `dominio/`: las decisiones, sin nada externo.
+  - `politica.py` y `ofertas.py`: los dos agregados, que cuidan sus propias reglas. Uno es la política, con el documento del que sale, su propuesta y lo vigente. El otro es la oferta con sus alertas.
+  - `reglas.py`: la lista cerrada de datos y comparaciones, y cómo una regla mira una oferta.
+  - `personas.py` y `calendario.py`: quién aprueba y quién conduce a quién, y el horario de Argentina.
+  - `mensajes.py`: los comandos y los eventos.
+- `servicio/`: los casos de uso. No conoce Drive, Odoo ni PostgreSQL.
+  - `bus.py` y `manejadores.py`: quién atiende cada mensaje. Si falla un comando, se entera quien lo pidió. Si falla un evento, como publicar una nota, lo ya guardado queda y se reintenta.
+  - `casos_de_uso.py`: `importar`, `interpretar` y `revisar_ofertas`.
+  - `consultas.py`: qué alertas ve cada persona.
 - `puertos.py`: lo que necesita de afuera, incluida la unidad de trabajo: una transacción por agregado.
-- `servicio.py`: `importar`, `interpretar` y `revisar_ofertas`. No conoce Drive, Odoo ni PostgreSQL.
 - `adaptadores/` y `arranque.py`: Drive, Odoo, NVIDIA y PostgreSQL, y la conexión entre las partes.
 - `api.py`, `importar.py` y `revisar.py`: las entradas.
 
-`src/janus/principal/perfiles` repite esa forma con las interacciones de Odoo.
+`src/janus/perfiles` repite esa forma con las interacciones de Odoo. Como es chica, el dominio y el servicio son un archivo cada uno.
 
 `src/janus/embeddings` es el motor de embeddings: no sabe de leyes, así lo puede usar otra historia. El chatbot está en `src/janus/consultas_legales`:
 
@@ -182,7 +187,7 @@ La página está en `web/`, sin framework ni compilación. `nginx.conf` la entre
 
 Para sumar otra norma, se escribe una clase con `norma` y `leer()`, como `CodigoCivilYComercial`, y se agrega a `FUENTES` en `arranque.py`. Antes hay que cambiar las citas, que hoy identifican un artículo solo por su número.
 
-Pruebas: `uv run pytest`. No usan la clave de NVIDIA ni el servidor de Qdrant. Las de PostgreSQL usan los de Docker y se saltean si no están. Además, la primera vez descargan un archivo de Hugging Face.
+Pruebas: `uv run pytest`. No usan la clave de NVIDIA ni el servidor de Qdrant. Las de PostgreSQL usan los de Docker y se saltean si no están. Además, la primera vez descargan un archivo de Hugging Face. Queda en `.cache/fastembed`, que se puede borrar: se vuelve a descargar.
 
 ## Límites de esta versión
 

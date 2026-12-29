@@ -6,9 +6,9 @@ from datetime import UTC, datetime
 import pytest
 
 from janus.fuentes.odoo import ErrorDeOdoo, Odoo, sin_html
-from janus.principal.perfiles.adaptadores.odoo import ComentariosEnOdoo
-from janus.principal.perfiles.dominio import Interaccion
-from janus.principal.perfiles.servicio import FuenteVacia, importar
+from janus.perfiles.adaptadores.odoo import ComentariosEnOdoo
+from janus.perfiles.dominio import Interaccion
+from janus.perfiles.servicio import FuenteVacia, importar
 
 UNA = Interaccion(9, 406, "H00003", datetime(2024, 12, 2, 18, 54, tzinfo=UTC), "Daniela Cufré", "Va al grano.")
 

@@ -4,8 +4,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
-from .dominio import DocumentoDePolitica
 from .personas import Persona
+from .politica import DocumentoDePolitica
 from .reglas import Oferta
 
 

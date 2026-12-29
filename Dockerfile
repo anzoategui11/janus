@@ -30,6 +30,9 @@ FROM base AS principal
 RUN uv sync --frozen --no-cache --no-default-groups --group principal --no-install-project
 COPY src/janus/__init__.py src/janus/__init__.py
 COPY src/janus/fuentes src/janus/fuentes
+COPY src/janus/base.py src/janus/base.py
+COPY src/janus/politicas src/janus/politicas
+COPY src/janus/perfiles src/janus/perfiles
 COPY src/janus/principal src/janus/principal
 RUN uv sync --frozen --no-cache --no-default-groups --group principal
 USER nobody

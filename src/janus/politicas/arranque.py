@@ -7,16 +7,14 @@ from decimal import Decimal
 
 from dotenv import load_dotenv
 
+from janus.base import url_de_la_base
 from janus.fuentes.drive import Drive
 from janus.fuentes.odoo import Odoo
-from janus.principal.base import url_de_la_base
 
-from . import manejadores
 from .adaptadores.drive import PoliticasEnDrive
 from .adaptadores.odoo import NotasEnOdoo, VentasEnOdoo
 from .adaptadores.postgres import DocumentosEnPostgres, unidades
-from .bus import Bus
-from .mensajes import (
+from .dominio.mensajes import (
     AprobarPropuesta,
     CerrarAlerta,
     DocumentoCambiado,
@@ -26,6 +24,8 @@ from .mensajes import (
     RevisarOferta,
 )
 from .puertos import InterpreteDePoliticas
+from .servicio import manejadores
+from .servicio.bus import Bus
 
 
 def configurar() -> None:

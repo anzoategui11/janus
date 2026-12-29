@@ -4,12 +4,11 @@ from collections.abc import Collection, Mapping, Sequence
 from datetime import date, datetime
 from typing import Protocol, Self
 
-from .dominio import Cambio, DocumentoDePolitica
-from .mensajes import Evento
-from .ofertas import Nota, OfertaRevisada
-from .personas import Persona
-from .politica import NoAutomatizable, Politica
-from .reglas import Oferta, Regla
+from .dominio.mensajes import Evento
+from .dominio.ofertas import Nota, OfertaRevisada
+from .dominio.personas import Persona
+from .dominio.politica import Cambio, DocumentoDePolitica, NoAutomatizable, Politica
+from .dominio.reglas import Oferta, Regla
 
 
 class FuenteDePoliticas(Protocol):

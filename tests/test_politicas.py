@@ -6,8 +6,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from janus.principal.politicas.dominio import Cambio, DocumentoDePolitica, Tipo
-from janus.principal.politicas.servicio import FuenteVacia, importar
+from janus.politicas.dominio.politica import Cambio, DocumentoDePolitica, Tipo
+from janus.politicas.servicio.casos_de_uso import FuenteVacia, importar
 
 GASTOS = DocumentoDePolitica("1", "gastos.txt", "Estamos gastando mucho.", datetime(2026, 12, 1, tzinfo=UTC), "https://a")
 HORARIOS = replace(GASTOS, id="2", titulo="Horarios.txt", texto="Respetemos el descanso.")

@@ -9,9 +9,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from janus.principal.politicas.adaptadores.nvidia import InterpreteConModelo, RespuestaIlegible, interpretar
-from janus.principal.politicas.calendario import ARGENTINA, proxima_revision, sumar_dias_habiles
-from janus.principal.politicas.reglas import FaltaDato, Oferta, Operacion, Regla, ReglaInvalida, sumar_meses
+from janus.politicas.adaptadores.nvidia import InterpreteConModelo, RespuestaIlegible, interpretar
+from janus.politicas.dominio.calendario import ARGENTINA, proxima_revision, sumar_dias_habiles
+from janus.politicas.dominio.reglas import FaltaDato, Oferta, Operacion, Regla, ReglaInvalida, sumar_meses
 
 OFERTA = Oferta(
     1, "S1", Operacion.COMPRAVENTA_COMERCIAL, 7, "Ana", Decimal(4_000_000), Decimal(100_000_000), None,

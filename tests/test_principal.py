@@ -1,13 +1,14 @@
 from contextlib import asynccontextmanager
+from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
-from test_ofertas import HONORARIOS, MAL, TODAS, Janus
+from test_ofertas import HONORARIOS, HORA, LUNES, MAL, TODAS, Janus
 
 from janus.fuentes.odoo import Odoo
+from janus.politicas.api import rutas
+from janus.politicas.dominio.mensajes import DocumentoCambiado, RevisarOferta
 from janus.principal.api import crear_api
-from janus.principal.politicas.api import rutas
-from janus.principal.politicas.mensajes import DocumentoCambiado, RevisarOferta
 
 
 @pytest.fixture
@@ -44,7 +45,6 @@ def test_de_la_propuesta_al_cierre(janus, cliente):
     assert cliente.post("/politicas/h/aprobar", json=decision | {"persona": 2}).status_code == 409
     assert cliente.post("/politicas/z/aprobar", json=decision | {"persona": 2}).status_code == 404
 
-    from test_ofertas import HORA, LUNES
     janus.hacer(RevisarOferta(MAL, LUNES))
     janus.hacer(RevisarOferta(MAL, LUNES + HORA))
     [alerta] = cliente.get("/alertas", params={"persona": 4}).json()["abiertas"]
@@ -73,3 +73,12 @@ def test_la_nota_en_odoo_es_interna():
     url, datos = sesion.pedido
     assert url == "http://odoo/json/2/sale.order/message_post"
     assert datos["subtype_xmlid"] == "mail.mt_note" and datos["ids"] == [9]
+
+
+def test_lo_que_no_se_pudo_comprobar_lo_ve_el_asesor(janus, cliente):
+    janus.hacer(DocumentoCambiado(HONORARIOS))
+    cliente.post("/politicas/h/aprobar", json={"persona": 2, "version": 1, "reglas": [0]})
+    janus.hacer(RevisarOferta(replace(MAL, precio=None), LUNES))
+    [falta] = cliente.get("/alertas", params={"persona": 4}).json()["sin_comprobar"]
+    assert (falta["oferta"], falta["politica"]) == ("S1", "Honorarios") and "precio" in falta["motivo"]
+    assert cliente.get("/alertas", params={"persona": 1}).json()["sin_comprobar"] == []  # una socia

@@ -9,13 +9,14 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from .bus import Bus
-from .manejadores import NoExiste
-from .mensajes import AprobarPropuesta, CerrarAlerta, RechazarPropuesta
-from .ofertas import Alerta, AlertaCerrada, OfertaRevisada
-from .personas import Persona, SinPermiso
-from .politica import Politica, PropuestaVencida, Version
+from .dominio.mensajes import AprobarPropuesta, CerrarAlerta, RechazarPropuesta
+from .dominio.ofertas import AlertaCerrada
+from .dominio.personas import Persona, SinPermiso
+from .dominio.politica import Politica, PropuestaVencida, Version
 from .puertos import Ventas
+from .servicio.bus import Bus
+from .servicio.consultas import AlertaVisible, alertas_de
+from .servicio.manejadores import NoExiste
 
 
 class Decision(BaseModel):
@@ -80,23 +81,13 @@ def rutas(bus: Bus, ventas: Ventas) -> APIRouter:
     @api.get("/alertas")
     async def listar_alertas(persona: int) -> dict:
         quien_mira, todas = await quien(persona)
-        ahora = datetime.now(UTC)
-        async with bus.unidad() as unidad:
-            revisadas = await unidad.ofertas.todas()
-        visibles = [
-            _alerta(r, a, r.puede_cerrar(a, quien_mira, todas, ahora))
-            for r in revisadas
-            for a in r.alertas
-            if r.la_ve(a, quien_mira, todas, ahora)
-        ]
-        visibles.sort(key=lambda a: a["creada"], reverse=True)
-        propias = [r for r in revisadas if r.es_responsable(quien_mira, todas)]
+        alertas = await alertas_de(quien_mira, todas, bus.unidad(), datetime.now(UTC))
         return {
-            "abiertas": [a for a in visibles if a["estado"] == "abierta"],
-            "cerradas": [a for a in visibles if a["estado"] != "abierta"],
+            "abiertas": [_alerta(v) for v in alertas.visibles if v.alerta.abierta],
+            "cerradas": [_alerta(v) for v in alertas.visibles if not v.alerta.abierta],
             "sin_comprobar": [
                 {"oferta": r.oferta.numero, "politica": titulo, "motivo": motivo}
-                for r in propias
+                for r in alertas.sin_comprobar
                 for titulo, motivo in r.sin_comprobar.items()
             ],
         }
@@ -130,7 +121,8 @@ def _version(v: Version) -> dict:
     }
 
 
-def _alerta(r: OfertaRevisada, a: Alerta, se_puede_cerrar: bool) -> dict:
+def _alerta(v: AlertaVisible) -> dict:
+    r, a = v.revisada, v.alerta
     return {
         "id": a.id,
         "oferta": r.oferta.id,
@@ -145,5 +137,5 @@ def _alerta(r: OfertaRevisada, a: Alerta, se_puede_cerrar: bool) -> dict:
         "cerrada": a.cerrada,
         "cerrada_por": a.cerrada_por,
         "motivo": a.motivo,
-        "se_puede_cerrar": se_puede_cerrar,
+        "se_puede_cerrar": v.se_puede_cerrar,
     }

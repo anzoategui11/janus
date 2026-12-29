@@ -4,8 +4,8 @@ import os
 
 from dotenv import load_dotenv
 
+from janus.base import url_de_la_base
 from janus.fuentes.odoo import Odoo
-from janus.principal.base import url_de_la_base
 
 from .adaptadores.odoo import ComentariosEnOdoo
 from .adaptadores.postgres import InteraccionesEnPostgres

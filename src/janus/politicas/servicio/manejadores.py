@@ -2,7 +2,7 @@
 
 import asyncio
 
-from .mensajes import (
+from ..dominio.mensajes import (
     AprobarPropuesta,
     CerrarAlerta,
     DocumentoCambiado,
@@ -11,9 +11,9 @@ from .mensajes import (
     RechazarPropuesta,
     RevisarOferta,
 )
-from .ofertas import OfertaRevisada, ReglaVigente
-from .politica import Politica
-from .puertos import InterpreteDePoliticas, Notas, UnidadDeTrabajo
+from ..dominio.ofertas import OfertaRevisada, ReglaVigente
+from ..dominio.politica import Politica
+from ..puertos import InterpreteDePoliticas, Notas, UnidadDeTrabajo
 
 
 class NoExiste(Exception):

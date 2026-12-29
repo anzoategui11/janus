@@ -6,7 +6,7 @@ import pytest
 from docx import Document
 
 from janus.fuentes.drive import ArchivoIlegible, Drive
-from janus.principal.politicas.adaptadores.drive import PoliticasEnDrive
+from janus.politicas.adaptadores.drive import PoliticasEnDrive
 
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 

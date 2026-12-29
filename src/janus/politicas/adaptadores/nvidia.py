@@ -6,9 +6,8 @@ import re
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from ..dominio import DocumentoDePolitica
-from ..politica import NoAutomatizable
-from ..reglas import Regla, ReglaInvalida
+from ..dominio.politica import DocumentoDePolitica, NoAutomatizable
+from ..dominio.reglas import Regla, ReglaInvalida
 
 _INSTRUCCIONES = """\
 Leés políticas internas de InmoPlus, una inmobiliaria argentina, y separás lo que un programa puede comprobar solo de \
