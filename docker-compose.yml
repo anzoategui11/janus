@@ -52,6 +52,17 @@ services:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "janus"]
       interval: 5s
     restart: unless-stopped
+  postgres-principal:
+    # Base del programa principal, aparte de la del chatbot.
+    image: postgres:18-alpine
+    environment: {POSTGRES_USER: janus, POSTGRES_PASSWORD: janus, POSTGRES_DB: principal}
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: ["postgres-principal:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "janus", "-d", "principal"]
+      interval: 5s
+    restart: unless-stopped
 volumes:
   postgres:
+  postgres-principal:
   qdrant:

@@ -1,6 +1,6 @@
 # Janus
 
-Infraestructura de IA para los procesos internos de InmoPlus. Tiene una página web con el chatbot de consultas legales (historia #1) y un programa principal todavía vacío, donde se van a sumar las demás historias.
+Infraestructura de IA para los procesos internos de InmoPlus. Tiene una página web con el chatbot de consultas legales (historia #1) y un programa principal, donde se van a sumar las demás historias. Por ahora, ese programa solo importa las políticas de InmoPlus.
 
 ## Consultas legales
 
@@ -20,6 +20,22 @@ Un abogado pregunta en lenguaje natural y Janus responde con artículos del Cód
 
 El código muestra una cita solo si el artículo estaba entre los que recibió el modelo. Eso evita citas inventadas, pero no asegura que el modelo haya interpretado bien el artículo.
 
+## Importar políticas
+
+Las políticas de InmoPlus están sueltas en su Google Drive, en .docx, .txt y .pdf. Janus guarda una copia propia, tal como están escritas: interpretarlas es tarea de la historia #2.
+
+```powershell
+docker compose up -d postgres-principal
+uv run janus-importar-politicas
+```
+
+- **Qué se importa.** Lo que se comparta, como lector, con la cuenta de servicio de Janus. Compartir un archivo es la forma de elegirlo, y Janus no puede modificarlo. Un archivo recién compartido puede tardar unos minutos en aparecer.
+- **Qué informa.** Los documentos nuevos, los modificados y los retirados (borrados o que se dejaron de compartir). Solo lo nota al correrlo.
+- **Qué guarda.** Cada versión queda en PostgreSQL. Las anteriores se conservan, para poder mostrar en qué texto se basó una alerta.
+- **Si algo falla, no cambia nada.** Pasa si un archivo no se puede leer, como un escaneo sin texto, o si Drive no devuelve ninguno.
+
+Hace falta `DRIVE_CLAVE` en `.env`: la ruta de la clave .json de la cuenta de servicio. Conviene guardarla fuera del repositorio y de carpetas que se sincronicen con la nube.
+
 ## Contenedores
 
 ```mermaid
@@ -31,10 +47,12 @@ flowchart LR
     subgraph docker["Docker, en esta computadora"]
         web["web :8080<br/>entrega la página y reenvía"] --> api
         web --> principal["principal :8000<br/>otras historias"]
+        principal ~~~ basep[("postgres-principal :5434<br/>políticas")]
         api["api :8100<br/>pasos de la consulta"] --> embeddings["embeddings :8200<br/>textos a vectores"]
         api --> postgres[("postgres :5433<br/>conversaciones")]
         api --> qdrant[("qdrant :6333<br/>artículos y vectores")]
     end
+    drive["Google Drive"] --> importar["janus-importar-politicas (a mano)"] --> basep
     api --> nvidia["NVIDIA: redacta"]
     api -.-> langsmith["LangSmith: trazas"]
 ```
@@ -65,6 +83,13 @@ En la terminal, `/filtro` limita la búsqueda a un artículo, capítulo o libro.
 
 La página está en `web/`, sin framework ni compilación. `nginx.conf` la entrega y reenvía `/api/legal/` al chatbot y `/api/principal/` al programa principal, así el navegador habla con una sola dirección. `src/janus/principal` es ese programa: cada historia nueva va en su propia carpeta ahí adentro.
 
+`src/janus/fuentes` entra a Google Drive y convierte archivos en texto, sin saber para qué se usan. Cada historia declara en sus `puertos.py` qué necesita y tiene su propio adaptador. La primera es `src/janus/principal/politicas`:
+
+- `dominio.py`: el documento y la comparación entre lo leído y lo guardado.
+- `puertos.py`: `FuenteDePoliticas`, que solo lee, y `RepositorioDeDocumentos`, la copia de Janus.
+- `servicio.py`: el caso de uso, `importar`. No conoce Drive ni PostgreSQL.
+- `adaptadores/`, `arranque.py` e `importar.py`: Drive y PostgreSQL, la conexión entre las partes y el comando.
+
 `src/janus/embeddings` es el motor de embeddings: no sabe de leyes, así lo puede usar otra historia. El chatbot está en `src/janus/consultas_legales`:
 
 - `dominio.py`: artículos, etiquetas, filtro y revisión de citas. No depende de nada externo.
@@ -76,7 +101,7 @@ La página está en `web/`, sin framework ni compilación. `nginx.conf` la entre
 
 Para sumar otra norma, se escribe una clase con `norma` y `leer()`, como `CodigoCivilYComercial`, y se agrega a `FUENTES` en `arranque.py`. Antes hay que cambiar las citas, que hoy identifican un artículo solo por su número.
 
-Pruebas: `uv run pytest`. No usan la clave de NVIDIA ni el servidor de Qdrant. La de PostgreSQL usa el de Docker y se saltea si no está. Además, la primera vez descargan un archivo de Hugging Face.
+Pruebas: `uv run pytest`. No usan la clave de NVIDIA ni el servidor de Qdrant. Las de PostgreSQL usan los de Docker y se saltean si no están. Además, la primera vez descargan un archivo de Hugging Face.
 
 ## Límites de esta versión
 

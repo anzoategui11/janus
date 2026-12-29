@@ -15,6 +15,7 @@ janus-indexar = "janus.consultas_legales.indexar:main"
 janus-embeddings = "janus.embeddings.servicio:main"
 janus-api = "janus.consultas_legales.api:main"
 janus-chat = "janus.consultas_legales.cli:main"
+janus-importar-politicas = "janus.principal.politicas.importar:main"
 
 [dependency-groups]
 dev = ["pytest>=9"]
@@ -29,9 +30,17 @@ consultas = [
     "python-dotenv>=1.0",
 ]
 embeddings = ["fastembed>=0.10"]
+politicas = [
+    "asyncpg>=0.31",
+    "google-auth>=2.40",
+    "pypdf>=6",
+    "python-docx>=1.2",
+    "python-dotenv>=1.0",
+    "requests>=2.32",
+]
 
 [tool.uv]
-default-groups = ["dev", "consultas", "embeddings"]
+default-groups = ["dev", "consultas", "embeddings", "politicas"]
 
 [build-system]
 requires = ["hatchling"]
