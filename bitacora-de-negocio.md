@@ -45,7 +45,7 @@ La más reciente va arriba. Si una decisión cambia, se agrega una entrada nueva
 
 **Motivo:** evitar una alerta apresurada cuando el asesor cometió un error chico y está por corregirlo.
 
-**Qué implica:** Janus revisa de lunes a viernes de 9 a 18, hora de Argentina, según el horario del Reglamento interno. Una oferta enviada fuera de ese horario se revisa cuando vuelve a empezar.
+**Qué implica:** Janus revisa de lunes a viernes de 9 a 18, hora de Argentina, según el horario del Reglamento interno. Una oferta enviada fuera de ese horario espera hasta que Janus vuelva a revisar.
 
 ## 28/12/2026 · Presupuestos: mostrar operaciones similares, no predecir
 
