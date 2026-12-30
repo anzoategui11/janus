@@ -9,22 +9,39 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI
 
-from janus.politicas import arranque
-from janus.politicas.api import rutas
+from janus.politicas import api as api_politicas
+from janus.politicas import arranque as politicas
 from janus.politicas.revisar import revisar_cada_hora
+from janus.presupuestos import api as api_presupuestos
+from janus.presupuestos import arranque as presupuestos
 
 
 @asynccontextmanager
 async def _politicas(api: FastAPI) -> AsyncIterator[None]:
-    ventas = arranque.ventas()
-    async with arranque.bus() as bus:
-        api.include_router(rutas(bus, ventas))
+    ventas = politicas.ventas()
+    async with politicas.bus() as bus:
+        api.include_router(api_politicas.rutas(bus, ventas))
         revision = asyncio.create_task(revisar_cada_hora(ventas, bus))
         yield
         revision.cancel()
 
 
-def crear_api(historias=_politicas) -> FastAPI:
+@asynccontextmanager
+async def _presupuestos(api: FastAPI) -> AsyncIterator[None]:
+    servicio = presupuestos.presupuestos()
+    api.include_router(api_presupuestos.rutas(servicio, presupuestos.enlace))
+    pendientes = asyncio.create_task(presupuestos.ponerse_al_dia(servicio))
+    yield
+    pendientes.cancel()
+
+
+@asynccontextmanager
+async def _historias(api: FastAPI) -> AsyncIterator[None]:
+    async with _politicas(api), _presupuestos(api):
+        yield
+
+
+def crear_api(historias=_historias) -> FastAPI:
     api = FastAPI(title="Janus: programa principal", lifespan=historias)
 
     @api.get("/salud")
@@ -36,5 +53,5 @@ def crear_api(historias=_politicas) -> FastAPI:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
-    arranque.configurar()
+    politicas.configurar()
     uvicorn.run(crear_api(), host=os.environ.get("JANUS_HOST", "127.0.0.1"), port=8000)

@@ -33,8 +33,11 @@ class Odoo:
             if len(pagina) < _POR_PAGINA:
                 return registros
 
-    def anotar(self, modelo: str, id: int, cuerpo: str, avisar_a: list[int]) -> None:
-        """Agrega una nota interna: la ven solo los usuarios de Odoo, nunca el cliente. Avisa a esos contactos."""
+    def anotar(self, modelo: str, id: int, cuerpo: str, avisar_a: list[int], responde_a: int | None = None) -> None:
+        """Agrega una nota interna: la ven solo los usuarios de Odoo, nunca el cliente. Avisa a esos contactos.
+
+        `responde_a` es el mensaje al que contesta.
+        """
         self._pedir(
             f"{modelo}/message_post",
             ids=[id],
@@ -42,6 +45,7 @@ class Odoo:
             body_is_html=True,
             subtype_xmlid="mail.mt_note",
             partner_ids=avisar_a,
+            **({"parent_id": responde_a} if responde_a else {}),
         )
 
     def _pedir(self, metodo: str, **datos):

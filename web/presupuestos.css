@@ -1,0 +1,15 @@
+/* Pantalla de presupuestos. */
+#buscador { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 24px 0; }
+#buscador label { flex-basis: 100%; font-weight: 600; }
+#buscador input { width: 180px; min-height: 48px; padding: 0 12px; border: 2px solid var(--linea); border-radius: 8px; background: var(--fondo); color: inherit; font: inherit; }
+#buscador input::placeholder { color: var(--suave); }
+
+#resultado h2 { margin-bottom: 4px; }
+#resultado ol { margin: 20px 0; padding: 0; list-style: none; }
+#resultado li { display: grid; grid-template-columns: 230px 1fr; gap: 4px 24px; padding: 16px 0; border-top: 1px solid var(--linea); }
+#resultado li p { margin: 0; }
+.precio { font-size: 22px; font-weight: 800; line-height: 1.25; }
+.precio small { display: block; color: var(--suave); font-size: 15px; font-weight: 400; }
+.propiedad { font-weight: 600; }
+
+@media (max-width: 600px) { #resultado li { grid-template-columns: 1fr; } }

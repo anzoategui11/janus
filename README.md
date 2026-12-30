@@ -1,6 +1,6 @@
 # Janus
 
-Infraestructura de IA para los procesos internos de InmoPlus. Tiene una página web con el chatbot de consultas legales (historia #1) y un programa principal con las demás. Ese programa avisa cuando una oferta no cumple una política interna (historia #2) e importa los comentarios sobre clientes (historia #5).
+Infraestructura de IA para los procesos internos de InmoPlus. Tiene una página web con el chatbot de consultas legales (historia #1) y un programa principal con las demás. Ese programa avisa cuando una oferta no cumple una política interna (historia #2), busca operaciones parecidas a la de una cotización (historia #3) e importa los comentarios sobre clientes (historia #5).
 
 ## Consultas legales
 
@@ -77,6 +77,35 @@ uv run janus-importar-politicas
 
 Después se aprueban las reglas en <http://127.0.0.1:8080/politicas.html>. Para no esperar a la próxima hora está `uv run janus-revisar-ofertas`, que respeta el mismo margen.
 
+## Presupuestos
+
+Un asesor quiere una idea de cuánto cerró una propiedad como la suya. Janus le muestra hasta cinco operaciones confirmadas, las más parecidas, con el precio real de cada una. No interviene ningún modelo de lenguaje.
+
+Se puede pedir de dos formas:
+
+- **En la web.** En <http://127.0.0.1:8080/presupuestos.html> se escribe el número de la cotización.
+- **En Odoo.** Se etiqueta a Janus en una nota de la cotización. Contesta con otra nota interna, que le avisa a quien preguntó. Alcanza con la etiqueta: no lee lo que dice la nota.
+
+### Cómo elige
+
+1. Lee de Odoo las operaciones confirmadas del mismo tipo: venta o alquiler, residencial o comercial.
+2. Entrena con ellas una regresión múltiple sobre el precio. Así aprende cuánto lo cambia cada variable: superficie, barrio, tipo de propiedad, antigüedad y fecha.
+3. Compara la propiedad con cada operación, variable por variable, y suma las diferencias. Las cinco sumas más chicas son las que muestra, de la más parecida a la menos parecida.
+
+Ninguna variable tiene que coincidir, y no hay fecha límite. Se entrena de nuevo en cada pedido, que tarda alrededor de medio segundo, así que siempre usa los datos del momento. Cómo se eligió el modelo está en el repositorio `janus-experiments`. Para cambiarlo alcanza con otra clase que cumpla `ModeloDeParecido`.
+
+- **No sugiere un precio.** Tampoco muestra promedios, rangos ni el precio que estima la regresión.
+- **No ajusta los alquileres por inflación.** Son los de cada fecha.
+- **Si a la ficha le falta un dato**, compara con los demás y lo dice.
+- **Si la orden no dice el precio de cierre**, usa el publicado en la ficha y lo aclara.
+- **Los casos legales y las tasaciones** quedan afuera, y lo dice.
+
+### El aviso de Odoo
+
+Una regla de Odoo le manda a Janus el número del mensaje apenas alguien lo etiqueta. Janus no confía en el aviso: vuelve a leer el mensaje en Odoo y responde solo si lo etiquetó un usuario interno, en una cotización, y todavía no contestó. Odoo no repite un aviso que falló, así que al arrancar Janus responde lo que haya quedado pendiente.
+
+La regla se crea con `odoo/seed/seed_aviso_janus.py`, en la carpeta de InmoPlus. Usa las mismas claves que las alertas, `ODOO_CLAVE` y `ODOO_CLAVE_COMENTARIOS`.
+
 ## Importar políticas
 
 Las políticas de InmoPlus están sueltas en su Google Drive, en .docx, .txt y .pdf. Janus guarda una copia propia, tal como están escritas, y después propone reglas para las que cambiaron. El modelo tarda unos segundos por documento.
@@ -105,7 +134,7 @@ Cada corrida reemplaza la copia completa, sin guardar versiones. Si algo falla, 
 
 Hace falta `ODOO_CLAVE` en `.env`: la clave de API del usuario `janus` de Odoo. Es de solo lectura y dura 90 días como máximo. Se renueva con `odoo/seed/seed_janus.py`, en la carpeta de InmoPlus.
 
-Ese usuario tiene otra clave, `ODOO_CLAVE_COMENTARIOS`, que permite escribir. Odoo no la puede limitar a los comentarios, así que el límite está en el código: solo la usa `NotasEnOdoo`, que agrega notas internas y nada más.
+Ese usuario tiene otra clave, `ODOO_CLAVE_COMENTARIOS`, que permite escribir. Odoo no la puede limitar a los comentarios, así que el límite está en el código: solo la usan `NotasEnOdoo` y `EtiquetasEnOdoo`, que agregan notas internas y nada más.
 
 ## Contenedores
 
@@ -117,7 +146,7 @@ flowchart LR
     ley["argentina.gob.ar"] --> indexar
     subgraph docker["Docker, en esta computadora"]
         web["web :8080<br/>entrega la página y reenvía"] --> api
-        web --> principal["principal :8000<br/>políticas y alertas"]
+        web --> principal["principal :8000<br/>políticas, alertas<br/>y presupuestos"]
         principal --> basep[("postgres-principal :5434<br/>políticas, ofertas,<br/>alertas e interacciones")]
         api["api :8100<br/>pasos de la consulta"] --> embeddings["embeddings :8200<br/>textos a vectores"]
         api --> basel[("postgres-legales :5433<br/>conversaciones")]
@@ -125,6 +154,7 @@ flowchart LR
     end
     drive["Google Drive"] --> importar["janus-importar-politicas (a mano)"] --> basep
     principal -- "lee ofertas, deja notas internas" --> odoo["Odoo"]
+    odoo -- "avisa cuando etiquetan a Janus" --> principal
     importar --> nvidia
     odoo --> interacciones["janus-importar-interacciones (a mano)"] --> basep
     api --> nvidia["NVIDIA: redacta"]
@@ -176,6 +206,8 @@ Cada historia tiene su carpeta en `src/janus` y no importa nada de las otras. En
 
 `src/janus/perfiles` repite esa forma con las interacciones de Odoo. Como es chica, el dominio y el servicio son un archivo cada uno.
 
+`src/janus/presupuestos` también es chica. El modelo que mide el parecido es un puerto del dominio, y la regresión está en `adaptadores/regresion.py`.
+
 `src/janus/embeddings` es el motor de embeddings: no sabe de leyes, así lo puede usar otra historia. El chatbot está en `src/janus/consultas_legales`:
 
 - `dominio.py`: artículos, etiquetas, filtro y revisión de citas. No depende de nada externo.
@@ -198,6 +230,8 @@ Pruebas: `uv run pytest`. No usan la clave de NVIDIA ni el servidor de Qdrant. L
 - Solo se revisan las cotizaciones de Ventas. Las de Legales quedan para más adelante.
 - Odoo no guarda cuándo se envió una cotización. Janus toma su última modificación cuando la ve enviada por primera vez, así que puede ser unas horas posterior al envío. Para las que ya estaban enviadas al empezar usa la fecha de la cotización.
 - Si una cotización tiene varios servicios de Ventas, se revisa solo el primero.
+- En Presupuestos, cualquiera que abra la página ve los nombres de todos los clientes, como ya pasa en Odoo.
+- Si una cotización tiene varias propiedades, se buscan operaciones parecidas a la primera.
 - Los feriados cuentan como días hábiles.
 - Si una cotización en dólares no dice el tipo de cambio, se usa el de `PESOS_POR_DOLAR`, que es inventado.
 - No hay usuarios ni permisos: la página y las API solo escuchan en esta computadora.

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presupuestos · Janus</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="gestion.css">
+  <link rel="stylesheet" href="presupuestos.css">
+  <script type="module" src="presupuestos.js"></script>
+</head>
+<body>
+  <header>
+    <a href="./">Janus</a>
+  </header>
+
+  <main>
+    <h1>Presupuestos</h1>
+    <p class="nota">Las operaciones cerradas más parecidas a la de tu cotización, con lo que se pagó en cada una. También podés etiquetar a Janus en una nota de la cotización, en Odoo.</p>
+    <form id="buscador">
+      <label for="numero">Número de cotización</label>
+      <input id="numero" name="numero" required maxlength="20" placeholder="S00157" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="principal" type="submit">Buscar parecidas</button>
+    </form>
+    <p id="aviso" role="alert"></p>
+    <p id="buscando" class="nota" role="status"></p>
+    <section id="resultado" hidden></section>
+  </main>
+</body>
+</html>
