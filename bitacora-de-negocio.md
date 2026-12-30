@@ -4,6 +4,59 @@ Decisiones de InmoPlus sobre qué tiene que hacer Janus: qué opciones se le pre
 
 La más reciente va arriba. Si una decisión cambia, se agrega una entrada nueva que nombra a la anterior, y la anterior no se borra.
 
+## 30/12/2026 · Presupuestos: un buscador de propiedades similares, no un predictor de precios
+
+**Historia:** #3, Budgeting.
+
+**Pregunta:** ¿InmoPlus busca que Janus prediga el precio de una propiedad o que encuentre otras similares?
+
+**Decisión de InmoPlus:** prefiere un buscador de propiedades similares. No apunta precisamente a un predictor de precios.
+
+**Qué implica:** esa diferencia llevó a elegir la regresión lineal. Janus la usa para saber cuánto influye cada característica, y con eso busca las operaciones más similares.
+
+## 30/12/2026 · Presupuestos: la similitud se mide característica por característica
+
+**Historia:** #3, Budgeting. Precisa la entrada del 29/12/2026 sobre qué operaciones se muestran como similares.
+
+**Pregunta:** ¿cómo se decide que dos operaciones son similares?
+
+**Decisión de InmoPlus:** se compara cada característica y se suman las diferencias.
+
+**Motivo:** al asesor no le sirve saber qué propiedades distintas valen lo mismo. Sí puede mirar un rango amplio de precios si cada opción se parece a la propiedad que está presupuestando.
+
+**Qué implica:** que las operaciones mostradas tengan precios muy distintos entre sí no es un error.
+
+## 30/12/2026 · Presupuestos: mostrar el nombre del cliente a todos los asesores
+
+**Historia:** #3, Budgeting.
+
+**Pregunta:** ¿un asesor puede ver el nombre de los clientes de otros asesores en las operaciones similares?
+
+| Opción | Resultado |
+|---|---|
+| A. Sí, todos los clientes | **Elegida por InmoPlus** |
+| B. No | Descartada |
+
+**Motivo:** en Odoo ya es así. Todos los equipos de Ventas y de Legales tienen permiso para ver las cotizaciones de los demás.
+
+**Qué implica:** Janus no muestra nada que el asesor no pueda buscar en Odoo. Si InmoPlus cambia ese permiso, hay que revisar esta decisión. La Política de confidencialidad pide que cada persona acceda solo a la información que necesita para su trabajo.
+
+## 29/12/2026 · Presupuestos: qué operaciones se muestran como similares
+
+**Historia:** #3, Budgeting. Completa la entrada del 28/12/2026, que dejó por definir qué es similar y qué es reciente.
+
+| Pregunta | Decisión de InmoPlus |
+|---|---|
+| ¿Qué operaciones cubre? | Ventas y alquileres de propiedades. Los casos legales quedan afuera |
+| ¿Contra qué se compara? | Solo contra operaciones del mismo tipo que se confirmaron |
+| ¿Qué las hace similares? | Lo que más influye en el precio según los datos. Ninguna característica tiene que coincidir exacto |
+| ¿Hasta cuándo es reciente? | No hay fecha límite: la fecha es una característica más |
+| ¿Cuántas se muestran? | Hasta 5 |
+
+**Motivo:** las canceladas quedan afuera porque pueden ser señal de que el precio estaba mal orientado.
+
+**Qué implica:** Janus muestra el precio de cierre o el alquiler real de cada operación. No calcula promedios, rangos ni importes sugeridos, y no ajusta por inflación los alquileres viejos.
+
 ## 29/12/2026 · Alertas de políticas: primero las ve solo el asesor
 
 **Historia:** #2, Internal policies.

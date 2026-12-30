@@ -14,6 +14,8 @@ services:
     environment:
       PRINCIPAL_POSTGRES_URL: postgresql://janus:janus@postgres-principal:5432/principal
       ODOO_URL: http://host.docker.internal:8069
+      # La dirección que abre el navegador, para los enlaces a las órdenes.
+      ODOO_WEB: ${ODOO_URL:-http://127.0.0.1:8069}
       ODOO_BASE: ${ODOO_BASE:-inmoplus}
       ODOO_CLAVE: ${ODOO_CLAVE:-}
       ODOO_CLAVE_COMENTARIOS: ${ODOO_CLAVE_COMENTARIOS:-}
