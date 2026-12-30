@@ -4,6 +4,37 @@ Decisiones de InmoPlus sobre qué tiene que hacer Janus: qué opciones se le pre
 
 La más reciente va arriba. Si una decisión cambia, se agrega una entrada nueva que nombra a la anterior, y la anterior no se borra.
 
+## 30/12/2026 · Presupuestos: mostrar el nombre del cliente a todos los asesores
+
+**Historia:** #3, Budgeting.
+
+**Pregunta:** ¿un asesor puede ver el nombre de los clientes de otros asesores en las operaciones similares?
+
+| Opción | Resultado |
+|---|---|
+| A. Sí, todos los clientes | **Elegida por InmoPlus** |
+| B. No | Descartada |
+
+**Motivo:** en Odoo ya es así. Todos los equipos de Ventas y de Legales tienen permiso para ver las cotizaciones de los demás.
+
+**Qué implica:** Janus no muestra nada que el asesor no pueda buscar en Odoo. Si InmoPlus cambia ese permiso, hay que revisar esta decisión. La Política de confidencialidad pide que cada persona acceda solo a la información que necesita para su trabajo.
+
+## 29/12/2026 · Presupuestos: qué operaciones se muestran como similares
+
+**Historia:** #3, Budgeting. Completa la entrada del 28/12/2026, que dejó por definir qué es similar y qué es reciente.
+
+| Pregunta | Decisión de InmoPlus |
+|---|---|
+| ¿Qué operaciones cubre? | Ventas y alquileres de propiedades. Los casos legales quedan afuera |
+| ¿Contra qué se compara? | Solo contra operaciones del mismo tipo que se confirmaron |
+| ¿Qué las hace similares? | Lo que más influye en el precio según los datos. Ninguna característica tiene que coincidir exacto |
+| ¿Hasta cuándo es reciente? | No hay fecha límite: la fecha es una característica más |
+| ¿Cuántas se muestran? | Hasta 5 |
+
+**Motivo:** las canceladas quedan afuera porque pueden ser señal de que el precio estaba mal orientado.
+
+**Qué implica:** Janus muestra el precio de cierre o el alquiler real de cada operación. No calcula promedios, rangos ni importes sugeridos, y no ajusta por inflación los alquileres viejos.
+
 ## 29/12/2026 · Alertas de políticas: primero las ve solo el asesor
 
 **Historia:** #2, Internal policies.
