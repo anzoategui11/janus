@@ -97,12 +97,12 @@ Ninguna variable tiene que coincidir, y no hay fecha límite. Se entrena de nuev
 - **No sugiere un precio.** Tampoco muestra promedios, rangos ni el precio que estima la regresión.
 - **No ajusta los alquileres por inflación.** Son los de cada fecha.
 - **Si a la ficha le falta un dato**, compara con los demás y lo dice.
-- **Si la orden no dice el precio de cierre**, usa el publicado en la ficha y lo aclara.
+- **Si una operación pasada no dice el precio de cierre**, queda afuera. El publicado en la ficha no es lo que se pagó.
 - **Los casos legales y las tasaciones** quedan afuera, y lo dice.
 
 ### El aviso de Odoo
 
-Una regla de Odoo le manda a Janus el número del mensaje apenas alguien lo etiqueta. Janus no confía en el aviso: vuelve a leer el mensaje en Odoo y responde solo si lo etiquetó un usuario interno, en una cotización, y todavía no contestó. Odoo no repite un aviso que falló, así que al arrancar Janus responde lo que haya quedado pendiente.
+Una regla de Odoo le avisa a Janus apenas alguien lo etiqueta. Janus busca entonces todas las etiquetas sin responder que un usuario interno haya puesto en una cotización, y las contesta. También lo hace al arrancar, porque Odoo no repite un aviso que falló. Si algo no se pudo responder, vuelve a probar durante unos veinte minutos y después con el próximo aviso.
 
 La regla se crea con `odoo/seed/seed_aviso_janus.py`, en la carpeta de InmoPlus. Usa las mismas claves que las alertas, `ODOO_CLAVE` y `ODOO_CLAVE_COMENTARIOS`.
 

@@ -27,8 +27,8 @@ class Etiqueta:
 
 
 class Etiquetas(Protocol):
-    def pendientes(self, mensaje: int | None = None) -> list[Etiqueta]:
-        """Las que Janus todavía no respondió: todas, o solo la de ese mensaje."""
+    def pendientes(self) -> list[Etiqueta]:
+        """Las que Janus todavía no respondió."""
         ...
 
     def responder(self, etiqueta: Etiqueta, respuesta: Parecidas | str) -> None:

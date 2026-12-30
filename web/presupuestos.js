@@ -18,7 +18,6 @@ function parecida(o) {
   const ficha = crear("li");
   const precio = crear("p", "precio", `${o.es_alquiler ? "ARS" : "USD"} ${numero(o.precio)}`);
   if (o.es_alquiler) precio.append(crear("small", "", "por mes"));
-  if (o.precio_publicado) precio.append(crear("small", "", "Precio publicado: la orden no dice el de cierre"));
   const datos = crear("div");
   const operacion = crear("p", "dato");
   operacion.append(orden(o), `, ${dia(o.fecha)}, ${o.cliente}`);
@@ -40,7 +39,7 @@ function mostrar({ buscada, parecidas, faltan }) {
     const inflacion = buscada.es_alquiler ? " Los alquileres son los de cada fecha, sin ajustar por inflación." : "";
     nodos.push(crear("p", "nota", `De la más parecida a la menos parecida.${inflacion}`));
   } else {
-    nodos.push(crear("p", "", "No hay operaciones confirmadas del mismo tipo para comparar."));
+    nodos.push(crear("p", "", "No hay operaciones confirmadas del mismo tipo con los datos que hacen falta para comparar."));
   }
   $("resultado").replaceChildren(...nodos);
   $("resultado").hidden = false;

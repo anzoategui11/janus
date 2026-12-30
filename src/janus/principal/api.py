@@ -29,10 +29,11 @@ async def _politicas(api: FastAPI) -> AsyncIterator[None]:
 @asynccontextmanager
 async def _presupuestos(api: FastAPI) -> AsyncIterator[None]:
     servicio = presupuestos.presupuestos()
-    api.include_router(api_presupuestos.rutas(servicio, presupuestos.enlace))
-    pendientes = asyncio.create_task(presupuestos.ponerse_al_dia(servicio))
+    aviso = asyncio.Event()
+    api.include_router(api_presupuestos.rutas(servicio, presupuestos.enlace, aviso.set))
+    etiquetas = asyncio.create_task(presupuestos.atender_etiquetas(servicio, aviso))
     yield
-    pendientes.cancel()
+    etiquetas.cancel()
 
 
 @asynccontextmanager

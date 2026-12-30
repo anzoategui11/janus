@@ -25,6 +25,9 @@ _NOMBRE = re.compile(
     r"|Planta logística|Local|Oficina|Galpón) (.+?) - "
 )
 _NUMERO = r"([\d.]+(?:,\d+)?)"
+# No se ve. Distingue una respuesta de las alertas de políticas, que también las escribe Janus: Odoo las cuelga del
+# último comentario, que puede ser una etiqueta sin responder.
+_MARCA = "janus-presupuesto"
 
 
 class OperacionesEnOdoo:
@@ -82,8 +85,6 @@ class OperacionesEnOdoo:
 
 def _operacion(orden: dict, renglon: dict, tipo: TipoDeOperacion, producto: dict) -> Operacion:
     ficha, nombre = sin_html(producto["description"] or ""), _NOMBRE.match(producto["name"])
-    en_orden, en_ficha = ("Alquiler: ARS", "Alquiler: ARS") if tipo.es_alquiler else ("Precio de cierre: USD", "Venta: USD")
-    cierre, publicado = _numero(en_orden, renglon["name"]), _numero(en_ficha, ficha)
     m2, antiguedad = _numero("Superficie:", ficha), _numero("Antigüedad:", ficha)
     momento = datetime.fromisoformat(orden["date_order"]).replace(tzinfo=UTC)
     return Operacion(
@@ -100,8 +101,8 @@ def _operacion(orden: dict, renglon: dict, tipo: TipoDeOperacion, producto: dict
             m2=float(m2) if m2 else None,
             antiguedad=None if antiguedad is None else int(antiguedad),
         ),
-        precio=cierre or publicado,
-        precio_publicado=not cierre and bool(publicado),
+        # El de la ficha es el publicado, no el que se pagó: si la orden no dice el de cierre, queda sin precio.
+        precio=_numero("Alquiler: ARS" if tipo.es_alquiler else "Precio de cierre: USD", renglon["name"]),
     )
 
 
@@ -116,13 +117,10 @@ class EtiquetasEnOdoo:
     def __init__(self, lectura: Odoo, notas: Odoo, enlace):
         self._lectura, self._notas, self._enlace = lectura, notas, enlace
 
-    def pendientes(self, mensaje: int | None = None) -> list[Etiqueta]:
+    def pendientes(self) -> list[Etiqueta]:
         [janus] = self._lectura.buscar("res.users", [["login", "=", "janus"]], ["partner_id"])
         janus = janus["partner_id"][0]
-        # El aviso trae solo un número: lo que vale es lo que dice Odoo.
         condiciones = [["model", "=", "sale.order"], ["partner_ids", "in", [janus]], ["author_id", "not in", [janus, False]]]
-        if mensaje is not None:
-            condiciones.append(["id", "=", mensaje])
         mensajes = self._lectura.buscar("mail.message", condiciones, ["res_id", "author_id"])
         if not mensajes:
             return []
@@ -130,10 +128,12 @@ class EtiquetasEnOdoo:
         autores = sorted({m["author_id"][0] for m in mensajes})
         usuarios = self._lectura.buscar("res.users", [["partner_id", "in", autores], ["share", "=", False]], ["partner_id"])
         internos = {u["partner_id"][0] for u in usuarios}
-        respuestas = self._lectura.buscar(
-            "mail.message", [["author_id", "=", janus], ["parent_id", "in", [m["id"] for m in mensajes]]], ["parent_id"]
+        de_janus = self._lectura.buscar(
+            "mail.message",
+            [["author_id", "=", janus], ["parent_id", "in", [m["id"] for m in mensajes]]],
+            ["parent_id", "body"],
         )
-        respondidos = {r["parent_id"][0] for r in respuestas}
+        respondidos = {m["parent_id"][0] for m in de_janus if _MARCA in m["body"]}
         ordenes = self._lectura.buscar("sale.order", [["id", "in", sorted({m["res_id"] for m in mensajes})]], ["name"])
         numeros = {o["id"]: o["name"] for o in ordenes}
         return [
@@ -143,7 +143,8 @@ class EtiquetasEnOdoo:
         ]
 
     def responder(self, etiqueta: Etiqueta, respuesta: Parecidas | str) -> None:
-        cuerpo = escape(respuesta) if isinstance(respuesta, str) else self._nota(respuesta)
+        cuerpo = f"<p>{escape(respuesta)}</p>" if isinstance(respuesta, str) else self._nota(respuesta)
+        cuerpo = f'<div class="{_MARCA}">{cuerpo}</div>'
         self._notas.anotar("sale.order", etiqueta.orden, cuerpo, [etiqueta.autor], responde_a=etiqueta.mensaje)
 
     def _nota(self, parecidas: Parecidas) -> str:
@@ -157,15 +158,14 @@ class EtiquetasEnOdoo:
                 partes.append(" Los alquileres son los de cada fecha, sin ajustar por inflación.")
             partes.append("</p>")
         else:
-            partes.append("<p>No hay operaciones confirmadas del mismo tipo para comparar.</p>")
+            partes.append("<p>No hay operaciones confirmadas del mismo tipo con los datos que hacen falta para comparar.</p>")
         if parecidas.faltan:
             partes.append(f"<p>La ficha de la propiedad no dice {en_lista(parecidas.faltan)}, así que eso no se comparó.</p>")
         return "".join(partes)
 
     def _renglon(self, o: Operacion) -> str:
-        publicado = " (precio publicado: la orden no dice el de cierre)" if o.precio_publicado else ""
         return (
-            f"<b>{_importe(o)}</b>{publicado}<br>{escape(o.propiedad.nombre)} ({_detalle(o.propiedad)})<br>"
+            f"<b>{_importe(o)}</b><br>{escape(o.propiedad.nombre)} ({_detalle(o.propiedad)})<br>"
             f'<a href="{escape(self._enlace(o.id))}">{escape(o.numero)}</a>, {o.fecha:%d/%m/%Y}, {escape(o.cliente)}'
         )
 

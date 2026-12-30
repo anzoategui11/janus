@@ -53,8 +53,7 @@ class Operacion:
     fecha: date
     cliente: str
     propiedad: Propiedad
-    precio: Decimal | None  # en dólares si es una venta, en pesos por mes si es un alquiler
-    precio_publicado: bool = False  # la orden no dice el de cierre y se tomó el de la ficha
+    precio: Decimal | None  # el de cierre: en dólares si es una venta, en pesos por mes si es un alquiler
 
     def valor(self, variable: Variable) -> float | str | date | None:
         p = self.propiedad

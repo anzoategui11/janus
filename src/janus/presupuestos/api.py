@@ -2,8 +2,7 @@
 
 from collections.abc import Callable
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter, HTTPException
 
 from janus.fuentes.odoo import ErrorDeOdoo
 
@@ -11,13 +10,7 @@ from .dominio import NoSePuedeComparar, Operacion
 from .servicio import Presupuestos
 
 
-class Aviso(BaseModel):
-    """Lo que manda la regla de Odoo. Trae más datos, que no hacen falta."""
-
-    mail_message_id: int
-
-
-def rutas(presupuestos: Presupuestos, enlace: Callable[[int], str]) -> APIRouter:
+def rutas(presupuestos: Presupuestos, enlace: Callable[[int], str], avisar: Callable[[], None]) -> APIRouter:
     api = APIRouter(prefix="/presupuestos")
 
     # Sin async: leer Odoo y entrenar tardan, y así FastAPI los corre en otro hilo.
@@ -36,9 +29,10 @@ def rutas(presupuestos: Presupuestos, enlace: Callable[[int], str]) -> APIRouter
         }
 
     @api.post("/avisos", status_code=202)
-    def aviso(aviso: Aviso, tareas: BackgroundTasks) -> None:
-        # Odoo espera un segundo como máximo: se contesta enseguida y se responde después.
-        tareas.add_task(presupuestos.responder_etiquetas, aviso.mail_message_id)
+    async def aviso() -> None:
+        # Odoo espera un segundo como máximo: se contesta enseguida y se responde después. Lo que manda no se mira,
+        # porque Janus busca en Odoo todas las etiquetas que falten.
+        avisar()
 
     return api
 
@@ -56,5 +50,4 @@ def _operacion(o: Operacion, enlace: Callable[[int], str]) -> dict:
         "m2": p.m2,
         "antiguedad": p.antiguedad,
         "precio": o.precio and float(o.precio),
-        "precio_publicado": o.precio_publicado,
     }
