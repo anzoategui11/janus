@@ -8,12 +8,9 @@ La más reciente va arriba. Si una decisión cambia, se agrega una entrada nueva
 
 **Historia:** #3, Budgeting. Precisa la entrada del 29/12/2026 sobre qué operaciones se muestran como similares.
 
-**Pregunta:** ¿dos operaciones son similares porque se parecen sus características o porque se estima que valen lo mismo?
+**Pregunta:** ¿cómo se decide que dos operaciones son similares?
 
-| Opción | Resultado |
-|---|---|
-| A. Comparar cada característica y sumar las diferencias | **Elegida por InmoPlus** |
-| B. Comparar el precio estimado | Descartada |
+**Decisión de InmoPlus:** se compara cada característica y se suman las diferencias.
 
 **Motivo:** al asesor no le sirve saber qué propiedades distintas valen lo mismo. Sí puede mirar un rango amplio de precios si cada opción se parece a la propiedad que está presupuestando.
 
