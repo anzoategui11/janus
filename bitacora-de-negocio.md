@@ -4,6 +4,16 @@ Decisiones de InmoPlus sobre qué tiene que hacer Janus: qué opciones se le pre
 
 La más reciente va arriba. Si una decisión cambia, se agrega una entrada nueva que nombra a la anterior, y la anterior no se borra.
 
+## 30/12/2026 · Presupuestos: un buscador de propiedades similares, no un predictor de precios
+
+**Historia:** #3, Budgeting.
+
+**Pregunta:** ¿InmoPlus busca que Janus prediga el precio de una propiedad o que encuentre otras similares?
+
+**Decisión de InmoPlus:** prefiere un buscador de propiedades similares. No apunta precisamente a un predictor de precios.
+
+**Qué implica:** esa diferencia llevó a elegir la regresión lineal. Janus la usa para saber cuánto influye cada característica, y con eso busca las operaciones más similares.
+
 ## 30/12/2026 · Presupuestos: la similitud se mide característica por característica
 
 **Historia:** #3, Budgeting. Precisa la entrada del 29/12/2026 sobre qué operaciones se muestran como similares.
