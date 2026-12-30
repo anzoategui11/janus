@@ -4,6 +4,21 @@ Decisiones de InmoPlus sobre qué tiene que hacer Janus: qué opciones se le pre
 
 La más reciente va arriba. Si una decisión cambia, se agrega una entrada nueva que nombra a la anterior, y la anterior no se borra.
 
+## 30/12/2026 · Presupuestos: la similitud se mide característica por característica
+
+**Historia:** #3, Budgeting. Precisa la entrada del 29/12/2026 sobre qué operaciones se muestran como similares.
+
+**Pregunta:** ¿dos operaciones son similares porque se parecen sus características o porque se estima que valen lo mismo?
+
+| Opción | Resultado |
+|---|---|
+| A. Comparar cada característica y sumar las diferencias | **Elegida por InmoPlus** |
+| B. Comparar el precio estimado | Descartada |
+
+**Motivo:** al asesor no le sirve saber qué propiedades distintas valen lo mismo. Sí puede mirar un rango amplio de precios si cada opción se parece a la propiedad que está presupuestando.
+
+**Qué implica:** que las operaciones mostradas tengan precios muy distintos entre sí no es un error.
+
 ## 30/12/2026 · Presupuestos: mostrar el nombre del cliente a todos los asesores
 
 **Historia:** #3, Budgeting.
