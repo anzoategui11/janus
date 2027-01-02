@@ -10,7 +10,6 @@ from janus.fuentes.odoo import ErrorDeOdoo, Odoo
 
 from .adaptadores.odoo import ARGENTINA, MarketingEnOdoo
 from .adaptadores.postgres import DatosEnPostgres
-from .puertos import Redactor
 from .servicio import FuenteVacia, Marketing
 
 log = logging.getLogger(__name__)
@@ -33,30 +32,10 @@ def fuente() -> MarketingEnOdoo:
     return MarketingEnOdoo(odoo, os.environ["MARKETING_CLAVE"])
 
 
-def redactor() -> Redactor | None:
-    if not os.environ.get("NVIDIA_API_KEY"):
-        return None
-    # Se importa acá porque tarda.
-    from langchain_nvidia_ai_endpoints import ChatNVIDIA
-
-    from .adaptadores.nvidia import RedactorConModelo
-
-    return RedactorConModelo(
-        ChatNVIDIA(
-            model=os.environ.get("MODELO_CHAT") or "nvidia/nemotron-3.5-super-vl-120b-a12b",
-            temperature=0.2,
-            max_tokens=500,
-            timeout=25,  # son dos intentos, y la página espera un minuto
-            usage_telemetry_enabled=False,
-            model_kwargs={"chat_template_kwargs": {"enable_thinking": False}},
-        )
-    )
-
-
 async def marketing() -> Marketing:
     repositorio = DatosEnPostgres(url_de_la_base())
     await repositorio.preparar()
-    return Marketing(fuente, repositorio, redactor())
+    return Marketing(fuente, repositorio)
 
 
 def falta_copiar(ultima: datetime | None, ahora: datetime) -> bool:

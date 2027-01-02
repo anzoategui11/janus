@@ -112,7 +112,6 @@ Wonder, la consultora de marketing, necesita saber cuántas consultas trae cada 
 
 1. **Copiar.** Todos los días desde las 6 de la mañana, Janus lee de Odoo las consultas de los cuatro equipos de Ventas, sus cotizaciones y la pauta de Wonder. Si a esa hora estaba apagado, copia al arrancar. Si falla, conserva la copia anterior y reintenta cada 15 minutos. `uv run janus-copiar-marketing` la hace en el momento.
 2. **Calcular.** El tablero, el PDF y los CSV salen del mismo cálculo, en `marketing/dominio.py`.
-3. **Resumir.** Si la persona lo pide, un modelo propone un párrafo para el PDF. Recibe solo totales.
 
 ### Cómo se cuenta
 
@@ -125,13 +124,9 @@ Wonder, la consultora de marketing, necesita saber cuántas consultas trae cada 
 
 El título de la consulta, el contacto, las notas, el vendedor y los importes de las cotizaciones no se le piden a Odoo, así que no pueden aparecer por error. El número de la consulta se cambia por un identificador calculado con `MARKETING_CLAVE`. Es el mismo en todos los reportes, mientras no cambie esa clave.
 
-### El control del resumen
-
-El código rechaza un resumen con una cantidad que no está en los totales. No detecta una cifra correcta usada mal. Por eso los extremos y si el mes puede seguir subiendo los calcula el código, y el texto se puede editar antes de descargar.
-
 ### Ponerlo en marcha
 
-Hace falta `MARKETING_CLAVE` en `.env`; `.env.example` dice cómo crearla. Con `NVIDIA_API_KEY` se puede pedir el resumen. El usuario `janus` de Odoo tiene que poder leer las consultas de Ventas y las compras a Wonder.
+Hace falta `MARKETING_CLAVE` en `.env`; `.env.example` dice cómo crearla. El usuario `janus` de Odoo tiene que poder leer las consultas de Ventas y las compras a Wonder.
 
 ## Importar políticas
 
@@ -235,7 +230,7 @@ Cada historia tiene su carpeta en `src/janus` y no importa nada de las otras. En
 
 `src/janus/presupuestos` también es chica. El modelo que mide el parecido es un puerto del dominio, y la regresión está en `adaptadores/regresion.py`.
 
-`src/janus/marketing` sigue la misma forma. `presentacion.py` escribe los totales que recibe el modelo y controla lo que devuelve. El PDF y los CSV están en `adaptadores/`.
+`src/janus/marketing` sigue la misma forma. El PDF y los CSV están en `adaptadores/`.
 
 `src/janus/embeddings` es el motor de embeddings: no sabe de leyes, así lo puede usar otra historia. El chatbot está en `src/janus/consultas_legales`:
 

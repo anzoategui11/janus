@@ -6,7 +6,7 @@
 }
 
 #periodo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 24px 0 8px; }
-#periodo label, #archivos label { font-weight: 600; }
+#periodo label { font-weight: 600; }
 #periodo select { min-height: 44px; padding: 0 10px; border: 2px solid var(--linea); border-radius: 8px; background: var(--fondo); }
 #avisos { padding-left: 20px; }
 #avisos:empty { display: none; }
@@ -35,5 +35,5 @@ tbody th { color: inherit; }
 #grafico .fondo { fill: transparent; }
 #detalle { min-height: 1.5em; }
 
-#archivos textarea { display: block; width: 100%; min-height: 120px; margin-top: 8px; }
+#pdf { display: inline-block; padding: 9px 16px; border-radius: 8px; background: #0a7371; color: #fff; font-weight: 600; text-decoration: none; }
 #csv a { margin-left: 10px; font-weight: 600; }

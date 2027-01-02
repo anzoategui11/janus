@@ -1,36 +1,18 @@
 """Entradas web del reporte de marketing."""
 
 import asyncio
-import logging
 from datetime import date
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Response
-from pydantic import AfterValidator, BaseModel, Field
 
 from .adaptadores.csv import ARCHIVOS
 from .adaptadores.odoo import ARGENTINA
 from .adaptadores.pdf import armar_pdf
 from .dominio import Cuenta, Reporte, SinDatos, meses_con_datos
-from .servicio import Marketing, ResumenNoDisponible
-
-log = logging.getLogger(__name__)
+from .servicio import Marketing
 
 Mes = Annotated[str, Query(pattern=r"^20\d\d-(0[1-9]|1[0-2])$")]
-
-
-def _en_latin(texto: str) -> str:
-    # Las letras del PDF son las de Europa occidental: lo demás saldría como un cuadrado.
-    try:
-        texto.encode("cp1252")
-    except UnicodeEncodeError as error:
-        raise ValueError(f"El PDF no puede mostrar este signo: {texto[error.start]}") from error
-    return texto
-
-
-class PedidoDePdf(BaseModel):
-    mes: str = Field(pattern=r"^20\d\d-(0[1-9]|1[0-2])$")
-    resumen: Annotated[str, AfterValidator(_en_latin)] = Field(default="", max_length=1500)
 
 
 def rutas(marketing: Marketing) -> APIRouter:
@@ -55,22 +37,11 @@ def rutas(marketing: Marketing) -> APIRouter:
         _, r = await buscar(mes)
         return _reporte(r)
 
-    @api.get("/resumen")
-    async def resumen(mes: Mes) -> dict:
-        try:
-            return {"texto": await marketing.resumen(date.fromisoformat(f"{mes}-01"))}
-        except SinDatos as error:
-            raise HTTPException(404, str(error)) from error
-        except Exception as error:  # el PDF sale igual sin resumen
-            if not isinstance(error, ResumenNoDisponible):
-                log.exception("Falló el resumen de %s", mes)
-            raise HTTPException(503, "No se pudo proponer un resumen. Podés escribirlo vos o dejarlo vacío.") from error
-
-    @api.post("/pdf")
-    async def pdf(pedido: PedidoDePdf) -> Response:
-        cuando, r = await buscar(pedido.mes)
-        contenido = await asyncio.to_thread(armar_pdf, r, cuando.astimezone(ARGENTINA), pedido.resumen)
-        return _descarga(contenido, "application/pdf", f"inmoplus-marketing-{pedido.mes}.pdf")
+    @api.get("/pdf")
+    async def pdf(mes: Mes) -> Response:
+        cuando, r = await buscar(mes)
+        contenido = await asyncio.to_thread(armar_pdf, r, cuando.astimezone(ARGENTINA))
+        return _descarga(contenido, "application/pdf", f"inmoplus-marketing-{mes}.pdf")
 
     @api.get("/{archivo}.csv")
     async def csv(archivo: Literal["consultas", "campanas", "origenes"], mes: Mes) -> Response:

@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
   principal:
     build: {context: ., target: principal}
-    # Solo lo que usa: la importación de Drive, con su clave, corre fuera de Docker.
+    # Solo lo que usa: la importación de Drive, con su clave y la de NVIDIA, corre fuera de Docker.
     environment:
       PRINCIPAL_POSTGRES_URL: postgresql://janus:janus@postgres-principal:5432/principal
       ODOO_URL: http://host.docker.internal:8069
@@ -21,9 +21,6 @@ services:
       ODOO_CLAVE_COMENTARIOS: ${ODOO_CLAVE_COMENTARIOS:-}
       PESOS_POR_DOLAR: ${PESOS_POR_DOLAR:-1500}
       MARKETING_CLAVE: ${MARKETING_CLAVE:-}
-      # Para el resumen del reporte de marketing. Sin ella, se escribe a mano.
-      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
-      MODELO_CHAT: ${MODELO_CHAT:-}
     depends_on:
       postgres-principal: {condition: service_healthy}
     ports: ["127.0.0.1:8000:8000"]
