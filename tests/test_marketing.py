@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from typing import ClassVar
 
 import pytest
 from fastapi.testclient import TestClient
@@ -108,13 +109,16 @@ def test_los_csv_suman_lo_mismo_que_el_reporte():
 
 def lead(id, **otros):
     datos = {"create_date": "2026-12-03 15:00:00", "active": True, "stage_id": [1, "Nuevo"], "team_id": [13, "Comercial - Alquileres"],
-             "source_id": [13, "Instagram"], "campaign_id": False}
+             "source_id": [13, "Instagram"], "campaign_id": False, "order_ids": []}
     return {"id": id} | datos | otros
 
 
 def leer(leads, ordenes=(), clave="clave"):
+    """Cada orden es (consulta, estado, fecha)."""
+    leads = [x | {"order_ids": [n for n, o in enumerate(ordenes, 1) if o[0] == x["id"]]} for x in leads]
+
     class Sesion(SesionFalsa):
-        campos = set()
+        campos: ClassVar[set] = set()
 
         def post(self, url, json, timeout):
             self.campos |= set(json["fields"])
@@ -122,7 +126,7 @@ def leer(leads, ordenes=(), clave="clave"):
 
     sesion = Sesion({
         "crm.lead": leads,
-        "sale.order": [{"id": n, "opportunity_id": [o[0], "x"], "state": o[1], "date_order": o[2]} for n, o in enumerate(ordenes, 1)],
+        "sale.order": [{"id": n, "state": o[1], "date_order": o[2]} for n, o in enumerate(ordenes, 1)],
         "purchase.order": [
             {"id": 1, "partner_id": [299, "Wonder"], "date_order": "2026-12-09 12:00:00"},
             {"id": 2, "partner_id": [299, "Wonder"], "date_order": "2026-12-20 12:00:00"},
@@ -165,12 +169,14 @@ def test_el_identificador_es_estable_y_depende_de_la_clave():
     (uno, dos), _ = leer([lead(1), lead(2)])[0].consultas, None
     assert uno.id == leer([lead(1)])[0].consultas[0].id != dos.id
     assert uno.id != leer([lead(1)], clave="otra")[0].consultas[0].id
+    assert uno.id.startswith("C") and len(uno.id) == 17  # con una letra, Excel no lo toma como número
 
 
 def test_no_pide_datos_personales_ni_importes_de_clientes():
-    _, campos = leer([lead(1)])
+    # Un campo que apunta a otro registro trae también su nombre. El de una consulta es su título: por eso no va opportunity_id.
+    _, campos = leer([lead(1)], [(1, "sale", "2026-12-10 15:00:00")])
     assert campos == {
-        "create_date", "active", "stage_id", "team_id", "source_id", "campaign_id", "opportunity_id", "state", "date_order",
+        "create_date", "active", "stage_id", "team_id", "source_id", "campaign_id", "order_ids", "state", "date_order",
         "partner_id", "default_code", "order_id", "price_subtotal",  # los de compras: el proveedor es Wonder
     }
 

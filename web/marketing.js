@@ -118,9 +118,19 @@ function mostrar(r) {
 let pedido = 0;
 async function elegir(mes) {
   const este = ++pedido;
-  const r = await pedir(`/marketing/reporte?mes=${mes}`);
+  let r;
+  try {
+    r = await pedir(`/marketing/reporte?mes=${mes}`);
+  } catch (error) {
+    if (este !== pedido) return;
+    // Que no quede el reporte del mes anterior debajo del nuevo.
+    $("reporte").replaceChildren();
+    $("archivos").hidden = true;
+    throw error;
+  }
   if (este !== pedido) return; // ya eligieron otro
   mostrar(r);
+  $("archivos").hidden = false;
   for (const enlace of document.querySelectorAll("[data-archivo]")) enlace.href = `${API}/${enlace.dataset.archivo}.csv?mes=${mes}`;
   history.replaceState(null, "", `?mes=${mes}`);
 }
