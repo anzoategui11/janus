@@ -2,6 +2,7 @@
 
 import asyncio
 import io
+import zipfile
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
@@ -290,9 +291,14 @@ def test_descarga_los_archivos(cliente):
     respuesta = cliente.get("/marketing/consultas.csv", params={"mes": "2026-12"})
     assert 'filename="consultas-2026-12.csv"' in respuesta.headers["content-disposition"]
     assert cliente.get("/marketing/clientes.csv", params={"mes": "2026-12"}).status_code == 422
-    pdf = cliente.get("/marketing/pdf", params={"mes": "2026-12"})
-    assert 'filename="inmoplus-marketing-2026-12.pdf"' in pdf.headers["content-disposition"]
-    texto = "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf.content)).pages)
+    descarga = cliente.get("/marketing/zip", params={"mes": "2026-12"})
+    assert 'filename="inmoplus-marketing-2026-12.zip"' in descarga.headers["content-disposition"]
+    with zipfile.ZipFile(io.BytesIO(descarga.content)) as z:
+        archivos = {nombre: z.read(nombre) for nombre in z.namelist()}
+    pdf = archivos.pop("inmoplus-marketing-2026-12.pdf")
+    assert set(archivos) == {"consultas-2026-12.csv", "campanas-2026-12.csv", "origenes-2026-12.csv"}
+    assert archivos["consultas-2026-12.csv"] == respuesta.content
+    texto = "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages)
     assert "diciembre de 2026" in texto and "Verano 2027" in texto
     assert "02/01/2027 a las 12:00" in texto  # en hora de Argentina
 

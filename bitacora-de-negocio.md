@@ -4,6 +4,14 @@ Decisiones de InmoPlus sobre qué tiene que hacer Janus: qué opciones se le pre
 
 La más reciente va arriba. Si una decisión cambia, se agrega una entrada nueva que nombra a la anterior, y la anterior no se borra.
 
+## 02/01/2027 · Reporte para Wonder: todo en un .zip
+
+**Historia:** #4, Sharing info with Wonder. Completa la entrada «Reporte para Wonder: qué lleva el reporte», del mismo día.
+
+| Pregunta | Decisión de InmoPlus |
+|---|---|
+| ¿Cómo se descarga lo que se le manda a Wonder? | En un solo .zip, con el PDF del mes y los tres CSV. Reemplaza a la descarga del PDF solo |
+
 ## 02/01/2027 · Reporte para Wonder: sin resumen con IA
 
 **Historia:** #4, Sharing info with Wonder. Cambia una decisión de la entrada «Reporte para Wonder: qué lleva el reporte», del mismo día.

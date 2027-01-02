@@ -35,5 +35,5 @@ tbody th { color: inherit; }
 #grafico .fondo { fill: transparent; }
 #detalle { min-height: 1.5em; }
 
-#pdf { display: inline-block; padding: 9px 16px; border-radius: 8px; background: #0a7371; color: #fff; font-weight: 600; text-decoration: none; }
+#zip { display: inline-block; padding: 9px 16px; border-radius: 8px; background: #0a7371; color: #fff; font-weight: 600; text-decoration: none; }
 #csv a { margin-left: 10px; font-weight: 600; }

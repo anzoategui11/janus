@@ -131,7 +131,7 @@ async function elegir(mes) {
   if (este !== pedido) return; // ya eligieron otro
   mostrar(r);
   $("archivos").hidden = false;
-  $("pdf").href = `${API}/pdf?mes=${mes}`;
+  $("zip").href = `${API}/zip?mes=${mes}`;
   for (const enlace of document.querySelectorAll("[data-archivo]")) enlace.href = `${API}/${enlace.dataset.archivo}.csv?mes=${mes}`;
   history.replaceState(null, "", `?mes=${mes}`);
 }
