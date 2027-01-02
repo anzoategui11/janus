@@ -1,0 +1,39 @@
+/* Pantalla de resultados de marketing. */
+:root {
+  --convertidas: light-dark(#2350b8, #5b8def);
+  --abiertas: #0f9a97;
+  --perdidas: light-dark(#c3cad9, #46527a);
+}
+
+#periodo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 24px 0 8px; }
+#periodo label, #archivos label { font-weight: 600; }
+#periodo select { min-height: 44px; padding: 0 10px; border: 2px solid var(--linea); border-radius: 8px; background: var(--fondo); }
+#avisos { padding-left: 20px; }
+#avisos:empty { display: none; }
+
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 20px 12px; margin: 20px 0; padding: 20px; border-radius: 10px; background: var(--panel); }
+.cifras p { margin: 0; }
+.cifras .valor { font-size: 27px; font-weight: 800; line-height: 1.25; }
+.cifras .nota { font-size: 15px; }
+
+.tabla { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 0 8px 14px; border-bottom: 1px solid var(--linea); text-align: right; vertical-align: baseline; }
+td { white-space: nowrap; }
+thead th { vertical-align: bottom; }
+th { color: var(--suave); font-weight: 600; line-height: 1.25; }
+th:first-child, td:first-child { padding-left: 0; text-align: left; }
+tbody th { color: inherit; }
+
+.referencias { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.referencias li::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 3px; background: var(--serie); }
+#grafico { display: block; width: 100%; height: auto; margin: 10px 0 16px; }
+#grafico text { fill: var(--suave); font-size: 13px; }
+#grafico .guia { stroke: var(--linea); }
+#grafico .mes:hover .fondo, #grafico .mes:focus-visible .fondo { fill: var(--panel); }
+#grafico .mes:focus-visible { outline: none; }
+#grafico .fondo { fill: transparent; }
+#detalle { min-height: 1.5em; }
+
+#archivos textarea { display: block; width: 100%; min-height: 120px; margin-top: 8px; }
+#csv a { margin-left: 10px; font-weight: 600; }

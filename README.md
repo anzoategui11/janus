@@ -1,6 +1,6 @@
 # Janus
 
-Infraestructura de IA para los procesos internos de InmoPlus. Tiene una página web con el chatbot de consultas legales (historia #1) y un programa principal con las demás. Ese programa avisa cuando una oferta no cumple una política interna (historia #2), busca operaciones parecidas a la de una cotización (historia #3) e importa los comentarios sobre clientes (historia #5).
+Infraestructura de IA para los procesos internos de InmoPlus. Tiene una página web con el chatbot de consultas legales (historia #1) y un programa principal con las demás. Ese programa avisa cuando una oferta no cumple una política interna (historia #2), busca operaciones parecidas a la de una cotización (historia #3), arma el reporte de marketing para Wonder (historia #4) e importa los comentarios sobre clientes (historia #5).
 
 ## Consultas legales
 
@@ -106,6 +106,33 @@ Una regla de Odoo le avisa a Janus apenas alguien lo etiqueta. Janus busca enton
 
 La regla se crea con `odoo/seed/seed_aviso_janus.py`, en la carpeta de InmoPlus. Usa las mismas claves que las alertas, `ODOO_CLAVE` y `ODOO_CLAVE_COMENTARIOS`.
 
+## Reporte de marketing
+
+Wonder, la consultora de marketing, necesita saber cuántas consultas trae cada campaña y cuántas se concretan. En <http://127.0.0.1:8080/marketing.html> cualquier usuario elige un mes, revisa los resultados y descarga un PDF y tres CSV para mandarle. Janus no manda nada.
+
+1. **Copiar.** Todos los días desde las 6 de la mañana, Janus lee de Odoo las consultas de los cuatro equipos de Ventas, sus cotizaciones y la pauta de Wonder. Si a esa hora estaba apagado, copia al arrancar. Si falla, conserva la copia anterior y reintenta cada 15 minutos. `uv run janus-copiar-marketing` la hace en el momento.
+2. **Calcular.** El tablero, el PDF y los CSV salen del mismo cálculo, en `marketing/dominio.py`.
+3. **Resumir.** Si la persona lo pide, un modelo propone un párrafo para el PDF. Recibe solo totales.
+
+### Cómo se cuenta
+
+- **Conversión** es una consulta con la cotización confirmada, aunque en Odoo figure como perdida. La **tasa de cotización** mide aparte las que recibieron una cotización. Un borrador no cuenta y una cancelada sí, porque Odoo no dice si se canceló antes de enviarla.
+- **La campaña de la consulta se lleva todo el crédito.** Eso no prueba que la consulta haya llegado por ella.
+- **Cuenta en el mes en que llegó la consulta.** Los meses recientes suben a medida que se cierran operaciones.
+- **El costo usa solo la pauta**, sin el abono ni IVA. Las compras no dicen de qué campaña son: se suman los meses de la estación que dice el nombre, y "Wonder - Verano 2027" va de diciembre de 2026 a febrero de 2027. Si el nombre no dice estación y año, no hay costo.
+
+### Qué no ve Wonder
+
+El título de la consulta, el contacto, las notas, el vendedor y los importes de las cotizaciones no se le piden a Odoo, así que no pueden aparecer por error. El número de la consulta se cambia por un identificador calculado con `MARKETING_CLAVE`. Es el mismo en todos los reportes, mientras no cambie esa clave.
+
+### El control del resumen
+
+El código rechaza un resumen con una cantidad que no está en los totales. No detecta una cifra correcta usada mal. Por eso los extremos y si el mes puede seguir subiendo los calcula el código, y el texto se puede editar antes de descargar.
+
+### Ponerlo en marcha
+
+Hace falta `MARKETING_CLAVE` en `.env`; `.env.example` dice cómo crearla. Con `NVIDIA_API_KEY` se puede pedir el resumen. El usuario `janus` de Odoo tiene que poder leer las consultas de Ventas y las compras a Wonder.
+
 ## Importar políticas
 
 Las políticas de InmoPlus están sueltas en su Google Drive, en .docx, .txt y .pdf. Janus guarda una copia propia, tal como están escritas, y después propone reglas para las que cambiaron. El modelo tarda unos segundos por documento.
@@ -208,6 +235,8 @@ Cada historia tiene su carpeta en `src/janus` y no importa nada de las otras. En
 
 `src/janus/presupuestos` también es chica. El modelo que mide el parecido es un puerto del dominio, y la regresión está en `adaptadores/regresion.py`.
 
+`src/janus/marketing` sigue la misma forma. `presentacion.py` escribe los totales que recibe el modelo y controla lo que devuelve. El PDF y los CSV están en `adaptadores/`.
+
 `src/janus/embeddings` es el motor de embeddings: no sabe de leyes, así lo puede usar otra historia. El chatbot está en `src/janus/consultas_legales`:
 
 - `dominio.py`: artículos, etiquetas, filtro y revisión de citas. No depende de nada externo.
@@ -227,6 +256,7 @@ Pruebas: `uv run pytest`. No usan la clave de NVIDIA ni el servidor de Qdrant. L
 - Solo ley vigente: no contempla contratos que sigan reglas anteriores.
 - Solo datos ficticios. Los [términos de prueba de NVIDIA](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) prohíben datos personales y uso en producción, y LangSmith guarda las consultas.
 - En Políticas y Alertas se elige "Ver como" en una lista. No es seguridad: cualquiera puede elegir a otra persona, y ese nombre queda registrado en aprobaciones y motivos.
+- Janus no guarda los reportes que se descargan. Si se pide otra vez el mismo mes, los números pueden haber cambiado.
 - Solo se revisan las cotizaciones de Ventas. Las de Legales quedan para más adelante.
 - Odoo no guarda cuándo se envió una cotización. Janus toma su última modificación cuando la ve enviada por primera vez, así que puede ser unas horas posterior al envío. Para las que ya estaban enviadas al empezar usa la fecha de la cotización.
 - Si una cotización tiene varios servicios de Ventas, se revisa solo el primero.

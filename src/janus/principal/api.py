@@ -9,6 +9,8 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI
 
+from janus.marketing import api as api_marketing
+from janus.marketing import arranque as marketing
 from janus.politicas import api as api_politicas
 from janus.politicas import arranque as politicas
 from janus.politicas.revisar import revisar_cada_hora
@@ -37,8 +39,17 @@ async def _presupuestos(api: FastAPI) -> AsyncIterator[None]:
 
 
 @asynccontextmanager
+async def _marketing(api: FastAPI) -> AsyncIterator[None]:
+    servicio = await marketing.marketing()
+    api.include_router(api_marketing.rutas(servicio))
+    copia = asyncio.create_task(marketing.copiar_cada_dia(servicio))
+    yield
+    copia.cancel()
+
+
+@asynccontextmanager
 async def _historias(api: FastAPI) -> AsyncIterator[None]:
-    async with _politicas(api), _presupuestos(api):
+    async with _politicas(api), _presupuestos(api), _marketing(api):
         yield
 
 
