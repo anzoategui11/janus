@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marketing · Janus</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="gestion.css">
+  <link rel="stylesheet" href="marketing.css">
+  <script type="module" src="marketing.js"></script>
+</head>
+<body>
+  <header>
+    <a href="./">Janus</a>
+  </header>
+
+  <main>
+    <h1>Resultados de marketing</h1>
+    <p class="nota">Cuántas consultas por propiedades trae cada campaña de Wonder, cuántas se concretan y cuánto cuestan. No incluye los casos legales.</p>
+    <p id="aviso" role="alert"></p>
+    <div id="contenido" hidden>
+      <div id="periodo">
+        <label for="mes">Mes</label>
+        <select id="mes"></select>
+        <p class="nota" id="copiado"></p>
+      </div>
+      <ul id="avisos" class="nota"></ul>
+      <section id="reporte" aria-live="polite"></section>
+      <section id="archivos">
+        <h2>Archivos para Wonder</h2>
+        <p class="nota">Revisalos antes de mandarlos. No llevan nombres, contactos, vendedores ni honorarios.</p>
+        <label for="resumen">Resumen del PDF, opcional</label>
+        <textarea id="resumen" maxlength="1500"></textarea>
+        <p class="nota">El que propone Janus lo escribe un modelo de lenguaje a partir de los totales. Las cifras se controlan, pero la interpretación la tenés que revisar vos.</p>
+        <div class="acciones">
+          <button id="proponer">Proponer resumen</button>
+          <button id="pdf" class="principal">Descargar PDF</button>
+        </div>
+        <p id="csv">CSV, últimos 12 meses:
+          <a data-archivo="consultas">Consultas</a>
+          <a data-archivo="campanas">Campañas</a>
+          <a data-archivo="origenes">Orígenes</a>
+        </p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

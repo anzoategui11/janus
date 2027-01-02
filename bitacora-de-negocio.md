@@ -4,6 +4,47 @@ Decisiones de InmoPlus sobre qué tiene que hacer Janus: qué opciones se le pre
 
 La más reciente va arriba. Si una decisión cambia, se agrega una entrada nueva que nombra a la anterior, y la anterior no se borra.
 
+## 02/01/2027 · Reporte para Wonder: qué lleva el reporte
+
+**Historia:** #4, Sharing info with Wonder. Completa la entrada del mismo día sobre qué se mide y qué se comparte.
+
+| Pregunta | Decisión de InmoPlus |
+|---|---|
+| ¿Cómo se llama la métrica de las consultas que reciben una cotización? | Tasa de cotización. Va al lado de la tasa de conversión |
+| ¿Se muestra cuánto cuesta cada conversión? | Sí, por campaña. También cuánto cuesta cada consulta. Solo con el gasto en pauta, sin el abono de Wonder |
+| ¿Qué se hace con "Portal web" y "Portal web 2"? | Se muestran separados, como están en Odoo, con una aclaración |
+| ¿Cada cuánto se actualizan los datos? | Una vez por día. El tablero y los archivos dicen de cuándo son |
+| ¿Qué se le manda a Wonder? | Un PDF de una o dos páginas sobre el mes elegido y tres CSV con los últimos 12 meses: consultas, campañas y orígenes |
+| ¿Lleva un resumen escrito por IA? | Sí, un párrafo corto en el PDF. La persona lo puede editar antes de descargarlo |
+
+**Qué implica:**
+
+- Los costos están en pesos de cada fecha. Por la inflación, no conviene comparar los de años distintos, y el reporte lo aclara.
+- El modelo que escribe el resumen recibe solo totales, nunca consultas individuales.
+- Cada consulta conserva su identificador anónimo todos los meses, así Wonder puede ver cuándo se cierra una vieja.
+
+## 02/01/2027 · Reporte para Wonder: qué se mide y qué se comparte
+
+**Historia:** #4, Sharing info with Wonder.
+
+| Pregunta | Decisión de InmoPlus |
+|---|---|
+| ¿Qué es una conversión? | Una consulta con la cotización confirmada. Las consultas que reciben una cotización se miden aparte |
+| ¿Entran los casos legales? | No. Solo ventas y alquileres de propiedades |
+| ¿A quién se le atribuye? | A la campaña que tiene la consulta. El origen se muestra como segundo desglose |
+| ¿A qué mes corresponde? | Al mes en que llegó la consulta. Aparte se muestran las operaciones cerradas en el mes |
+| ¿Qué puede ver Wonder? | Cantidades, porcentajes y lo que se gasta en su pauta. En los CSV, una fila por consulta con un identificador anónimo |
+| ¿Quién usa el tablero? | Cualquier usuario de Janus, no solo el director de Ventas |
+| ¿Quién manda los archivos? | Una persona de InmoPlus los descarga y los envía. Wonder no entra a Janus y Janus no manda correos |
+
+**Motivo:** las consultas legales nunca tienen campaña, así que harían ver peores los resultados de Wonder. La Política de confidencialidad pide compartir con la consultora de marketing solo lo indispensable.
+
+**Qué implica:**
+
+- Los archivos no llevan nombres, datos de contacto, vendedores ni honorarios.
+- Las consultas sin campaña figuran como "Sin campaña", y el reporte dice qué parte de las conversiones se puede atribuir.
+- Los meses recientes siguen cambiando mientras haya consultas sin cerrar, y el reporte lo aclara.
+
 ## 30/12/2026 · Presupuestos: un buscador de propiedades similares, no un predictor de precios
 
 **Historia:** #3, Budgeting.
