@@ -108,7 +108,7 @@ La regla se crea con `odoo/seed/seed_aviso_janus.py`, en la carpeta de InmoPlus.
 
 ## Reporte de marketing
 
-Wonder, la consultora de marketing, necesita saber cuántas consultas trae cada campaña y cuántas se concretan. En <http://127.0.0.1:8080/marketing.html> cualquier usuario elige un mes, revisa los resultados y descarga un PDF y tres CSV para mandarle. Janus no manda nada.
+Wonder, la consultora de marketing, necesita saber cuántas consultas trae cada campaña y cuántas se concretan. En <http://127.0.0.1:8080/marketing.html> cualquier usuario elige un mes, revisa los resultados y descarga un .zip con un PDF y tres CSV para mandarle. Los CSV también se bajan por separado. Janus no manda nada.
 
 1. **Copiar.** Todos los días desde las 6 de la mañana, Janus lee de Odoo las consultas de los cuatro equipos de Ventas, sus cotizaciones y la pauta de Wonder. Si a esa hora estaba apagado, copia al arrancar. Si falla, conserva la copia anterior y reintenta cada 15 minutos. `uv run janus-copiar-marketing` la hace en el momento.
 2. **Calcular.** El tablero, el PDF y los CSV salen del mismo cálculo, en `marketing/dominio.py`.

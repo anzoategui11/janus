@@ -1,7 +1,9 @@
 """Entradas web del reporte de marketing."""
 
 import asyncio
-from datetime import date
+import io
+import zipfile
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Response
@@ -37,11 +39,11 @@ def rutas(marketing: Marketing) -> APIRouter:
         _, r = await buscar(mes)
         return _reporte(r)
 
-    @api.get("/pdf")
-    async def pdf(mes: Mes) -> Response:
+    @api.get("/zip")
+    async def zip(mes: Mes) -> Response:
         cuando, r = await buscar(mes)
-        contenido = await asyncio.to_thread(armar_pdf, r, cuando.astimezone(ARGENTINA))
-        return _descarga(contenido, "application/pdf", f"inmoplus-marketing-{mes}.pdf")
+        contenido = await asyncio.to_thread(_todo_junto, r, cuando.astimezone(ARGENTINA), mes)
+        return _descarga(contenido, "application/zip", f"inmoplus-marketing-{mes}.zip")
 
     @api.get("/{archivo}.csv")
     async def csv(archivo: Literal["consultas", "campanas", "origenes"], mes: Mes) -> Response:
@@ -49,6 +51,16 @@ def rutas(marketing: Marketing) -> APIRouter:
         return _descarga(ARCHIVOS[archivo](r), "text/csv; charset=utf-8", f"{archivo}-{mes}.csv")
 
     return api
+
+
+def _todo_junto(r: Reporte, datos_del: datetime, mes: str) -> bytes:
+    """El PDF y los tres CSV, todos de la misma copia."""
+    salida = io.BytesIO()
+    with zipfile.ZipFile(salida, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(f"inmoplus-marketing-{mes}.pdf", armar_pdf(r, datos_del))
+        for nombre, armar in ARCHIVOS.items():
+            z.writestr(f"{nombre}-{mes}.csv", armar(r))
+    return salida.getvalue()
 
 
 def _descarga(contenido: bytes, tipo: str, nombre: str) -> Response:
