@@ -29,7 +29,7 @@ _SECCION = ParagraphStyle("seccion", _TEXTO, fontName="Helvetica-Bold", fontSize
 _CIFRA = ParagraphStyle("cifra", _TEXTO, fontName="Helvetica-Bold", fontSize=17, leading=21)
 
 
-def armar_pdf(r: Reporte, datos_del: datetime, resumen: str = "") -> bytes:
+def armar_pdf(r: Reporte, datos_del: datetime) -> bytes:
     """`datos_del` ya viene en hora de Argentina."""
     salida, mes = io.BytesIO(), nombre_del_mes(r.mes)
     documento = SimpleDocTemplate(
@@ -40,8 +40,6 @@ def armar_pdf(r: Reporte, datos_del: datetime, resumen: str = "") -> bytes:
         Paragraph(f"Resultados de marketing, {mes}", _TITULO),
         Paragraph(f"InmoPlus para Wonder. Ventas y alquileres de propiedades. Datos del {datos_del:%d/%m/%Y a las %H:%M}.", _NOTA),
     ]
-    if resumen.strip():
-        partes += [Spacer(1, 9), Paragraph(escape(" ".join(resumen.split())), _TEXTO)]
     partes += [Spacer(1, 11), _cifras(r)]
     partes.append(_seccion("Campañas, cada una desde que empezó", _campañas(r)))
     partes.append(_seccion("Orígenes", _origenes(r)))

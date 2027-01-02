@@ -4,6 +4,19 @@ Decisiones de InmoPlus sobre qué tiene que hacer Janus: qué opciones se le pre
 
 La más reciente va arriba. Si una decisión cambia, se agrega una entrada nueva que nombra a la anterior, y la anterior no se borra.
 
+## 02/01/2027 · Reporte para Wonder: sin resumen con IA
+
+**Historia:** #4, Sharing info with Wonder. Cambia una decisión de la entrada «Reporte para Wonder: qué lleva el reporte», del mismo día.
+
+| Pregunta | Decisión de InmoPlus |
+|---|---|
+| ¿Lleva un resumen escrito por IA? | No. Se saca después de haberlo probado |
+
+**Qué implica:**
+
+- El PDF empieza directamente por las cifras del mes. Lo demás del reporte no cambia.
+- Ningún modelo de lenguaje recibe datos de este reporte.
+
 ## 02/01/2027 · Reporte para Wonder: qué lleva el reporte
 
 **Historia:** #4, Sharing info with Wonder. Completa la entrada del mismo día sobre qué se mide y qué se comparte.

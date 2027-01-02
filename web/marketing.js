@@ -131,35 +131,12 @@ async function elegir(mes) {
   if (este !== pedido) return; // ya eligieron otro
   mostrar(r);
   $("archivos").hidden = false;
+  $("pdf").href = `${API}/pdf?mes=${mes}`;
   for (const enlace of document.querySelectorAll("[data-archivo]")) enlace.href = `${API}/${enlace.dataset.archivo}.csv?mes=${mes}`;
   history.replaceState(null, "", `?mes=${mes}`);
 }
 
-$("mes").addEventListener("change", () => {
-  $("resumen").value = ""; // era de otro mes
-  intentar(() => elegir($("mes").value));
-});
-
-$("proponer").addEventListener("click", () => {
-  const mes = $("mes").value;
-  $("proponer").textContent = "Escribiendo…";
-  intentar(async () => {
-    const { texto } = await pedir(`/marketing/resumen?mes=${mes}`);
-    if (mes === $("mes").value) $("resumen").value = texto;
-  }).finally(() => { $("proponer").textContent = "Proponer resumen"; });
-});
-
-$("pdf").addEventListener("click", () => intentar(async () => {
-  const mes = $("mes").value;
-  const respuesta = await fetch(`${API}/pdf`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mes, resumen: $("resumen").value }),
-  }).catch(() => { throw new Error("No hay conexión con Janus."); });
-  if (respuesta.status === 422) throw new Error("El resumen tiene un signo que el PDF no puede mostrar, como un emoji. Sacalo y probá de nuevo.");
-  if (!respuesta.ok) throw new Error("No se pudo armar el PDF. Probá de nuevo en un rato.");
-  const url = URL.createObjectURL(await respuesta.blob());
-  Object.assign(document.createElement("a"), { href: url, download: `inmoplus-marketing-${mes}.pdf` }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-}));
+$("mes").addEventListener("change", () => intentar(() => elegir($("mes").value)));
 
 intentar(async () => {
   const { copiado, meses, avisos } = await pedir("/marketing/meses");

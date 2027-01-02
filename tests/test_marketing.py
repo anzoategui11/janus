@@ -1,4 +1,4 @@
-"""El reporte de marketing, sin Odoo, PostgreSQL ni NVIDIA."""
+"""El reporte de marketing, sin Odoo ni PostgreSQL."""
 
 import asyncio
 import io
@@ -19,8 +19,7 @@ from janus.marketing.adaptadores.odoo import MarketingEnOdoo
 from janus.marketing.api import rutas
 from janus.marketing.arranque import copiar_cada_dia, falta_copiar
 from janus.marketing.dominio import Consulta, Datos, Estado, SinDatos, armar_reporte, meses_de_campaña
-from janus.marketing.presentacion import cifras_ajenas, totales
-from janus.marketing.servicio import FuenteVacia, Marketing, ResumenNoDisponible
+from janus.marketing.servicio import FuenteVacia, Marketing
 from janus.principal.api import crear_api
 
 DIC, NOV, ENE = date(2026, 12, 1), date(2026, 11, 1), date(2027, 1, 1)
@@ -224,17 +223,8 @@ class Falso:
         self.copia = cuando, datos
 
 
-class Redactor:
-    def __init__(self, *respuestas):
-        self.respuestas, self.recibido = list(respuestas), []
-
-    async def redactar(self, totales):
-        self.recibido.append(totales)
-        return self.respuestas.pop(0)
-
-
-def armar(falso, redactor=None):
-    return Marketing(lambda: type("F", (), {"leer": lambda _: falso.leer_odoo()})(), falso, redactor)
+def armar(falso):
+    return Marketing(lambda: type("F", (), {"leer": lambda _: falso.leer_odoo()})(), falso)
 
 
 def test_una_fuente_vacia_no_borra_la_copia():
@@ -242,41 +232,6 @@ def test_una_fuente_vacia_no_borra_la_copia():
     with pytest.raises(FuenteVacia):
         asyncio.run(armar(falso).copiar(AHORA))
     assert falso.copia == (AHORA, DATOS)
-
-
-@pytest.mark.parametrize(("texto", "ajenas"), [
-    ("Llegaron 4 consultas y 2 se convirtieron (50,0 %), con $ 1.500 de costo.", []),
-    ("Llegaron 77 consultas.", ["77"]),
-    ("La conversión fue del 50 %.", ["50"]),  # el dato dice 50,0: no se redondea
-    ("Se convirtieron dos, la mitad.", ["mitad"]),
-    ("Costó $ 1.500, el doble.", ["doble"]),
-    ("Once se convirtieron.", ["Once"]),
-])
-def test_encuentra_las_cifras_que_no_estan_en_los_datos(texto, ajenas):
-    assert cifras_ajenas(texto, totales(armar_reporte(DATOS, DIC))) == ajenas
-
-
-def test_el_resumen_se_pide_otra_vez_si_inventa_y_despues_se_abandona():
-    falso = Falso(copia=(AHORA, DATOS))
-    redactor = Redactor("Llegaron 99.", "Llegaron  4\nconsultas.")
-    assert asyncio.run(armar(falso, redactor).resumen(DIC)) == "Llegaron 4 consultas."
-    with pytest.raises(ResumenNoDisponible):
-        asyncio.run(armar(falso, Redactor("Son 99.", "")).resumen(DIC))
-    with pytest.raises(ResumenNoDisponible):
-        asyncio.run(armar(falso).resumen(DIC))
-
-
-def test_los_extremos_los_dice_el_codigo():
-    datos = totales(armar_reporte(DATOS, DIC))
-    assert "El que más convierte es Referido (100,0 %) y el que menos, Instagram (50,0 %)." in datos
-    assert "Campaña en curso ese mes: Wonder - Verano 2027" in datos and "todavía puede subir" in datos
-
-
-def test_el_modelo_recibe_solo_totales():
-    redactor = Redactor("Llegaron 4 consultas.")
-    datos = replace(DATOS, consultas=tuple(replace(c, id=f"id-{c.id}") for c in DATOS.consultas))
-    asyncio.run(armar(Falso(copia=(AHORA, datos)), redactor).resumen(DIC))
-    assert "id-" not in redactor.recibido[0] and "28/11" not in redactor.recibido[0]
 
 
 @pytest.mark.parametrize(("ultima", "ahora", "falta"), [
@@ -315,7 +270,7 @@ def test_si_la_copia_falla_reintenta_y_despues_espera_al_dia_siguiente():
 def cliente():
     @asynccontextmanager
     async def historias(api):
-        api.include_router(rutas(armar(Falso(copia=(AHORA, DATOS)), Redactor("Son 99.", "Son 98."))))
+        api.include_router(rutas(armar(Falso(copia=(AHORA, DATOS)))))
         yield
 
     with TestClient(crear_api(historias)) as cliente:
@@ -329,18 +284,17 @@ def test_el_reporte_en_la_web(cliente):
     assert r["del_mes"]["convertidas"] == 2 and r["campanas"][0]["costo_por_conversion"] == 1500
     assert cliente.get("/marketing/reporte", params={"mes": "2026-03"}).status_code == 404
     assert cliente.get("/marketing/reporte", params={"mes": "2026-13"}).status_code == 422
-    assert cliente.get("/marketing/resumen", params={"mes": "2026-12"}).status_code == 503
 
 
 def test_descarga_los_archivos(cliente):
     respuesta = cliente.get("/marketing/consultas.csv", params={"mes": "2026-12"})
     assert 'filename="consultas-2026-12.csv"' in respuesta.headers["content-disposition"]
     assert cliente.get("/marketing/clientes.csv", params={"mes": "2026-12"}).status_code == 422
-    pdf = cliente.post("/marketing/pdf", json={"mes": "2026-12", "resumen": "Subió <b>mucho</b> & bien, según Wonder."})
+    pdf = cliente.get("/marketing/pdf", params={"mes": "2026-12"})
+    assert 'filename="inmoplus-marketing-2026-12.pdf"' in pdf.headers["content-disposition"]
     texto = "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf.content)).pages)
-    assert "diciembre de 2026" in texto and "Subió <b>mucho</b> & bien" in texto and "Verano 2027" in texto
+    assert "diciembre de 2026" in texto and "Verano 2027" in texto
     assert "02/01/2027 a las 12:00" in texto  # en hora de Argentina
-    assert cliente.post("/marketing/pdf", json={"mes": "2026-12", "resumen": "Genial 🎉"}).status_code == 422
 
 
 def test_sin_copia_lo_dice():

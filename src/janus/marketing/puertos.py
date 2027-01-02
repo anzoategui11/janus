@@ -26,9 +26,3 @@ class Repositorio(Protocol):
     async def guardar(self, datos: Datos, cuando: datetime) -> None:
         """Reemplaza la anterior. Si falla, queda la que había."""
         ...
-
-
-class Redactor(Protocol):
-    async def redactar(self, totales: str) -> str:
-        """Un párrafo sobre esos totales. Puede equivocarse: hay que revisarlo."""
-        ...
